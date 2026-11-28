@@ -112,7 +112,6 @@
         }
         header.zen-quiz-mode .btn-sidebar-toggle,
         header.zen-quiz-mode #btn-pwa-install,
-        header.zen-quiz-mode [onclick="openApiKeyModal()"],
         header.zen-quiz-mode #cloud-sync-badge {
             display: none !important;
         }
@@ -287,18 +286,6 @@
         .theme-tsa:hover { border-color: #fda4af; }
         .theme-other .portal-banner { background: linear-gradient(135deg, #334155, #64748b); }
         .theme-other:hover { border-color: #cbd5e1; }
-
-        /* AI ADVISOR WIDGET */
-        .ai-advisor-card { background: linear-gradient(135deg, #ffffff 65%, #faf5ff 100%); border: 1px solid #ddd6fe; border-radius: 12px; padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 18px -4px rgba(124, 58, 237, 0.1); position: relative; }
-        .ai-advisor-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3e8ff; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
-        .ai-advisor-title { font-size: 15.5px; font-weight: 800; color: #6d28d9; display: flex; align-items: center; gap: 8px; }
-        .ai-advisor-meta { font-size: 12px; color: #7c3aed; font-weight: 500; }
-        .ai-advisor-content { font-size: 13.5px; line-height: 1.7; color: #334155; }
-        .ai-advisor-content h4 { color: #581c87; font-size: 14px; margin: 12px 0 4px 0; font-weight: 700; }
-        .ai-advisor-content ul { margin-left: 20px; margin-bottom: 8px; }
-        .ai-advisor-content li { margin-bottom: 4px; }
-        .ai-advisor-content strong { color: #1e1b4b; }
-        .ai-advisor-empty { text-align: center; padding: 18px 10px; color: #64748b; font-size: 13.5px; }
 
         /* BADGES */
         .badge-sub { padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 800; text-transform: uppercase; display: inline-block; }
@@ -1018,112 +1005,6 @@
             cursor: not-allowed;
             transform: none;
         }
-        
-        /* SOCRATIC HINT & TIME TRACKER STYLES */
-        .btn-socratic-hint {
-            background: #fefce8;
-            color: #854d0e;
-            border: 1px solid #fde047;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-        }
-        .btn-socratic-hint:hover {
-            background: #fef08a;
-            border-color: #facc15;
-            color: #713f12;
-            transform: translateY(-1px);
-        }
-        .btn-socratic-hint.has-cached {
-            background: #ecfdf5;
-            color: #065f46;
-            border-color: #a7f3d0;
-        }
-        .btn-socratic-hint.has-cached:hover {
-            background: #d1fae5;
-            border-color: #6ee7b7;
-        }
-
-        .socratic-hint-wrapper {
-            margin: 12px 0 16px 0;
-            animation: viewFadeInUp 0.25s ease forwards;
-        }
-
-        .socratic-hint-box {
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-            border: 1.5px solid #fde68a;
-            border-radius: 9px;
-            padding: 12px 16px;
-            box-shadow: 0 3px 8px rgba(217, 119, 6, 0.08);
-        }
-        .socratic-hint-box.loading {
-            background: #f8fafc;
-            border-color: #cbd5e1;
-        }
-        .socratic-hint-box.error {
-            background: #fef2f2;
-            border-color: #fecaca;
-        }
-
-        .socratic-hint-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            padding-bottom: 6px;
-            border-bottom: 1px dashed rgba(217, 119, 6, 0.25);
-        }
-        .socratic-hint-title {
-            font-size: 13px;
-            font-weight: 800;
-            color: #92400e;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .socratic-hint-badge {
-            font-size: 10.5px;
-            background: #fef08a;
-            color: #854d0e;
-            padding: 2px 7px;
-            border-radius: 4px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-        .socratic-close-btn {
-            background: none;
-            border: none;
-            font-size: 15px;
-            color: #92400e;
-            cursor: pointer;
-            padding: 2px 6px;
-            border-radius: 4px;
-            line-height: 1;
-            transition: 0.2s;
-        }
-        .socratic-close-btn:hover {
-            background: rgba(0,0,0,0.06);
-            color: #713f12;
-        }
-
-        .socratic-hint-body {
-            font-size: 13.5px;
-            line-height: 1.65;
-            color: #451a03;
-        }
-        .socratic-hint-body strong {
-            color: #78350f;
-        }
-        .socratic-spinner {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            border: 2px solid #cbd5e1;
-            border-top-color: #d97706;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            vertical-align: middle;
-            margin-right: 6px;
-        }
 
         .q-time-badge {
             display: inline-flex;
@@ -1150,185 +1031,6 @@
             background: #fffbeb;
             border-color: #fde68a;
         }
-
-        /* TẦNG 2 & TẦNG 3: BÁO CÁO CHIẾN THUẬT & ĐÁNH GIÁ NĂNG LỰC COLLAPSIBLE */
-        .collapsible-widget-card {
-            border-radius: 10px;
-            margin-bottom: 14px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            transition: all 0.25s ease;
-            overflow: hidden;
-        }
-        .collapsible-widget-card.tactics-card {
-            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
-            border: 1.5px solid #a7f3d0;
-        }
-        .collapsible-widget-card.performance-card {
-            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
-            border: 1.5px solid #ddd6fe;
-        }
-        .collapsible-widget-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 18px;
-            cursor: pointer;
-            user-select: none;
-            transition: background 0.2s ease;
-        }
-        .collapsible-widget-header:hover {
-            background: rgba(0, 0, 0, 0.025);
-        }
-        .collapsible-widget-title {
-            font-size: 14.5px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .tactics-card .collapsible-widget-title { color: #065f46; }
-        .performance-card .collapsible-widget-title { color: #5b21b6; }
-
-        .collapsible-arrow {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s ease;
-        }
-        .collapsible-widget-card.collapsed .collapsible-arrow {
-            transform: rotate(-90deg);
-        }
-        .collapsible-widget-badge {
-            font-size: 11px;
-            padding: 3px 8px;
-            border-radius: 5px;
-            font-weight: 700;
-        }
-        .tactics-card .collapsible-widget-badge {
-            background: #d1fae5;
-            color: #047857;
-        }
-        .performance-card .collapsible-widget-badge {
-            background: #ede9fe;
-            color: #6d28d9;
-        }
-
-        .collapsible-widget-body {
-            padding: 4px 18px 16px 18px;
-            font-size: 13.5px;
-            line-height: 1.65;
-            transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, padding 0.3s ease;
-            max-height: 1200px;
-            opacity: 1;
-        }
-        .tactics-card .collapsible-widget-body { color: #064e3b; }
-        .tactics-card .collapsible-widget-body strong { color: #047857; }
-        .performance-card .collapsible-widget-body { color: #3b0764; }
-        .performance-card .collapsible-widget-body strong { color: #6d28d9; }
-
-        .collapsible-widget-body p { margin-bottom: 6px; }
-        .collapsible-widget-body ul, .collapsible-widget-body ol { margin-left: 18px; margin-bottom: 6px; }
-
-        /* Trạng thái thu gọn */
-        .collapsible-widget-card.collapsed .collapsible-widget-body {
-            max-height: 0;
-            opacity: 0;
-            padding-top: 0;
-            padding-bottom: 0;
-            overflow: hidden;
-        }
-        .collapsible-widget-card.collapsed {
-            margin-bottom: 8px;
-        }
-
-        .exam-tactics-card {
-            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
-            border: 1.5px solid #a7f3d0;
-            border-radius: 10px;
-            padding: 16px 20px;
-            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.08);
-            margin-bottom: 14px;
-        }
-        .exam-tactics-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 1px dashed rgba(16, 185, 129, 0.3);
-        }
-        .exam-tactics-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: #065f46;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .exam-tactics-badge {
-            font-size: 11px;
-            background: #d1fae5;
-            color: #047857;
-            padding: 3px 8px;
-            border-radius: 5px;
-            font-weight: 700;
-        }
-        .exam-tactics-body {
-            font-size: 13.5px;
-            line-height: 1.65;
-            color: #064e3b;
-        }
-        .exam-tactics-body strong { color: #047857; }
-        .exam-tactics-body p { margin-bottom: 6px; }
-        .exam-tactics-body ul, .exam-tactics-body ol { margin-left: 18px; margin-bottom: 6px; }
-
-        .ai-diagnostics-card {
-            margin-top: 18px;
-            background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
-            border: 1.5px solid #ddd6fe;
-            border-radius: 10px;
-            padding: 16px 18px;
-            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.08);
-            animation: fadeIn 0.3s ease;
-        }
-        .ai-diagnostics-card.loading {
-            background: #faf5ff;
-            border-color: #e9d5ff;
-        }
-        .ai-diagnostics-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 1px dashed rgba(124, 58, 237, 0.25);
-        }
-        .ai-diagnostics-title {
-            font-size: 14px;
-            font-weight: 800;
-            color: #6b21a8;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .ai-diagnostics-badge {
-            font-size: 10.5px;
-            background: #ede9fe;
-            color: #5b21b6;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-        .ai-diagnostics-body {
-            font-size: 13.5px;
-            line-height: 1.65;
-            color: #3b0764;
-        }
-        .ai-diagnostics-body strong { color: #581c87; }
-        .ai-diagnostics-body p { margin-bottom: 6px; }
-        .ai-diagnostics-body ul, .ai-diagnostics-body ol { margin-left: 18px; margin-bottom: 6px; }
 
         /* --- OVERLAY SLIDE-OVER DRAWER & BOTTOM BAR STYLES --- */
         .nav-panel-topbar {
@@ -1693,11 +1395,13 @@
         #quiz-view[data-font-scale="small"] .q-content { font-size: 14.5px; line-height: 1.65; }
         #quiz-view[data-font-scale="small"] .option-text-body { font-size: 14px; }
         #quiz-view[data-font-scale="small"] .tf-statement-text { font-size: 13.5px; }
+        #quiz-view[data-font-scale="small"] .exam-explanation-box { font-size: 13.5px; line-height: 1.62; }
 
         #quiz-view[data-font-scale="large"] .reading-context-inner { font-size: 18px; line-height: 1.9; }
         #quiz-view[data-font-scale="large"] .q-content { font-size: 18px; line-height: 1.85; }
         #quiz-view[data-font-scale="large"] .option-text-body { font-size: 17px; }
         #quiz-view[data-font-scale="large"] .tf-statement-text { font-size: 16.5px; }
+        #quiz-view[data-font-scale="large"] .exam-explanation-box { font-size: 16px; line-height: 1.75; }
 
         #quiz-view.context-mode .reading-context-inner { font-size: 14.5px; line-height: 1.72; }
         #quiz-view.context-mode .q-content { font-size: 14.5px; line-height: 1.65; margin-bottom: 12px; }
@@ -1715,11 +1419,13 @@
         #quiz-view.context-mode[data-font-scale="small"] .q-content { font-size: 13.5px; }
         #quiz-view.context-mode[data-font-scale="small"] .option-text-body,
         #quiz-view.context-mode[data-font-scale="small"] .tf-statement-text { font-size: 13px; }
+        #quiz-view.context-mode[data-font-scale="small"] .exam-explanation-box { font-size: 13px; }
 
         #quiz-view.context-mode[data-font-scale="large"] .reading-context-inner { font-size: 16.5px; }
         #quiz-view.context-mode[data-font-scale="large"] .q-content { font-size: 16.5px; }
         #quiz-view.context-mode[data-font-scale="large"] .option-text-body,
         #quiz-view.context-mode[data-font-scale="large"] .tf-statement-text { font-size: 15.5px; }
+        #quiz-view.context-mode[data-font-scale="large"] .exam-explanation-box { font-size: 15px; }
 
         .cluster-question-block {
             padding-bottom: 22px;
@@ -1757,22 +1463,6 @@
         .dock-instant .reading-context,
         .dock-instant .q-container {
             transition: none !important;
-        }
-
-        /* CỜ CẢNH BÁO NGHI VẤN ĐÁP ÁN (AI DOUBLE-CHECK) */
-        .answer-doubt-flag {
-            margin-top: 10px;
-            padding: 10px 14px;
-            background: #fffbeb;
-            border: 1.5px solid #fde68a;
-            border-radius: 6px;
-            font-size: 13px;
-            line-height: 1.55;
-            color: #92400e;
-            font-weight: 600;
-        }
-        .answer-doubt-flag strong {
-            color: #78350f;
         }
 
         /* KHÓA TƯƠNG TÁC CHẾ ĐỘ XEM LẠI (REVIEW MODE) */
@@ -1943,124 +1633,69 @@
             color: #0f172a;
         }
 
-        /* --- NÚT & KHUNG AI GIẢI CHI TIẾT THEO YÊU CẦU --- */
-        .btn-ai-solve {
-            border: none;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
+        /* --- LỜI GIẢI CHI TIẾT THU GỌN (MẶC ĐỊNH ĐÓNG) --- */
+        .exam-explanation-accordion {
+            margin: 14px 0 16px 0;
+        }
+        .btn-toggle-explanation {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            font-size: 13.5px;
-            margin-top: 10px;
-        }
-        .btn-ai-solve.wrong-solve {
-            background: linear-gradient(135deg, #7c3aed, #6d28d9);
-            color: white;
-            padding: 10px 18px;
-            box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
-        }
-        .btn-ai-solve.wrong-solve:hover {
-            background: linear-gradient(135deg, #6d28d9, #5b21b6);
-            transform: translateY(-1px);
-            box-shadow: 0 5px 14px rgba(124, 58, 237, 0.35);
-        }
-        .btn-ai-solve.correct-solve {
+            padding: 7px 14px;
             background: #eff6ff;
             color: #1d4ed8;
             border: 1.5px solid #bfdbfe;
-            padding: 8px 16px;
-            font-size: 13px;
-        }
-        .btn-ai-solve.correct-solve:hover {
-            background: #dbeafe;
-            color: #1e40af;
-            border-color: #93c5fd;
-            transform: translateY(-1px);
-        }
-        .detailed-solution-wrapper {
-            margin-top: 14px;
-        }
-        .detailed-solution-card {
-            background: #ffffff;
-            border: 1.5px solid #c4b5fd;
-            border-radius: 10px;
-            padding: 18px 20px;
-            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08);
-            animation: fadeIn 0.3s ease;
-        }
-        .detailed-solution-card.loading {
-            background: #faf5ff;
-            border-color: #e9d5ff;
-        }
-        .detailed-solution-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
-            border-bottom: 1px dashed #ddd6fe;
-        }
-        .detailed-solution-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: #5b21b6;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-ai-resolute {
-            background: #f5f3ff;
-            color: #6d28d9;
-            border: 1px solid #ddd6fe;
-            border-radius: 6px;
-            padding: 5px 11px;
-            font-size: 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+            transition: all 0.16s ease;
+            user-select: none;
         }
-        .btn-ai-resolute:hover {
-            background: #ede9fe;
-            color: #4c1d95;
-            border-color: #c4b5fd;
+        .btn-toggle-explanation:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1e40af;
         }
-        .btn-ai-sol-close {
-            background: none;
-            border: none;
-            color: #9ca3af;
-            font-size: 16px;
-            cursor: pointer;
-            padding: 2px 6px;
-            border-radius: 4px;
-            margin-left: 8px;
-            line-height: 1;
+        .btn-toggle-explanation.is-open {
+            background: #dbeafe;
+            border-color: #60a5fa;
+            color: #1e3a8a;
         }
-        .btn-ai-sol-close:hover {
-            color: #4b5563;
-            background: #f3f4f6;
-        }
-        .detailed-solution-body {
-            font-size: 14px;
-            line-height: 1.7;
-            color: #1e1b4b;
-        }
-        .detailed-solution-body h4 {
-            color: #6d28d9;
+        .exam-explanation-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #2563eb;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 10px;
             font-size: 14.5px;
-            margin: 12px 0 6px 0;
+            line-height: 1.7;
+            color: #1e293b;
         }
-        .detailed-solution-body p {
-            margin-bottom: 8px;
+        .exam-explanation-header {
+            font-weight: 700;
+            color: #1d4ed8;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
         }
-        .detailed-solution-body ul, .detailed-solution-body ol {
-            margin-left: 20px;
-            margin-bottom: 8px;
+        .exam-explanation-content {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        .exam-explanation-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #e2e8f0;
+            display: block;
+            cursor: zoom-in;
         }
         .timer-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
         .time-text { font-size: 24px; font-weight: bold; color: var(--tsa-blue); }
@@ -2384,12 +2019,6 @@
                 width: 100% !important;
                 justify-content: center !important;
             }
-            .ai-advisor-card {
-                width: 100% !important;
-                max-width: 100% !important;
-                min-width: 0 !important;
-                box-sizing: border-box !important;
-            }
         }
 
         .score-val-large {
@@ -2525,155 +2154,6 @@
         .cfg-row { margin-bottom: 15px; }
         .cfg-row label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #0f172a; }
         .cfg-input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; outline: none; }
-
-        /* AI IMPORT & PREVIEW STYLES */
-        .ai-dropzone { border: 2px dashed #a78bfa; border-radius: 10px; padding: 24px; text-align: center; background: #fbfbfe; cursor: pointer; transition: all 0.2s ease; margin: 15px 0; }
-        .ai-dropzone:hover, .ai-dropzone.dragover { border-color: #7c3aed; background: #f5f3ff; }
-        .ai-file-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f1f5f9; border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
-        .ai-spinner { width: 36px; height: 36px; border: 4px solid #e2e8f0; border-top: 4px solid #7c3aed; border-radius: 50%; animation: ai-spin 1s linear infinite; margin: 0 auto 12px; }
-        @keyframes ai-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .ai-preview-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-        .ai-preview-badge { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #ede9fe; color: #6d28d9; }
-        .ai-preview-explanation { margin-top: 10px; padding: 10px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; font-size: 13px; color: #1e3a8a; line-height: 1.5; }
-
-        /* AI THINKING LEVEL SLIDER STYLES */
-        .badge-thinking-level {
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 999px;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .badge-thinking-low {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-        }
-        .badge-thinking-medium {
-            background: #f5f3ff;
-            color: #6d28d9;
-            border: 1px solid #ddd6fe;
-        }
-        .badge-thinking-high {
-            background: #fdf2f8;
-            color: #be185d;
-            border: 1px solid #fbcfe8;
-        }
-
-        .thinking-slider-wrap {
-            position: relative;
-            margin: 14px 6px 16px 6px;
-        }
-        #thinking-slider {
-            width: 100%;
-            height: 7px;
-            border-radius: 999px;
-            appearance: none;
-            -webkit-appearance: none;
-            outline: none;
-            background: linear-gradient(to right, #7c3aed 0%, #7c3aed 50%, #e2e8f0 50%, #e2e8f0 100%);
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-        #thinking-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--thumb-color, #7c3aed);
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.25);
-            cursor: pointer;
-            transition: transform 0.15s ease, background 0.2s ease;
-        }
-        #thinking-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-        }
-        #thinking-slider::-moz-range-thumb {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--thumb-color, #7c3aed);
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.25);
-            cursor: pointer;
-            transition: transform 0.15s ease, background 0.2s ease;
-        }
-        #thinking-slider::-moz-range-thumb:hover {
-            transform: scale(1.15);
-        }
-
-        .thinking-track-notches {
-            position: absolute;
-            top: 50%;
-            left: 10px;
-            right: 10px;
-            transform: translateY(-50%);
-            pointer-events: none;
-            display: flex;
-            justify-content: space-between;
-        }
-        .thinking-track-notches .notch {
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: #94a3b8;
-            opacity: 0.6;
-        }
-
-        .thinking-steps-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-top: 10px;
-        }
-        .thinking-step-card {
-            padding: 9px 10px;
-            border-radius: 8px;
-            border: 1.5px solid #e2e8f0;
-            background: #ffffff;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            user-select: none;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .thinking-step-card:hover {
-            border-color: #cbd5e1;
-            background: #f8fafc;
-        }
-        .thinking-step-card.active.step-1 {
-            border-color: #3b82f6;
-            background: #eff6ff;
-            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.15);
-        }
-        .thinking-step-card.active.step-2 {
-            border-color: #7c3aed;
-            background: #f5f3ff;
-            box-shadow: 0 2px 6px rgba(124, 58, 237, 0.15);
-        }
-        .thinking-step-card.active.step-3 {
-            border-color: #db2777;
-            background: #fdf2f8;
-            box-shadow: 0 2px 6px rgba(219, 39, 119, 0.15);
-        }
-        .thinking-step-card .step-card-header {
-            font-size: 12px;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .thinking-step-card .step-card-desc {
-            font-size: 11px;
-            color: #64748b;
-            line-height: 1.35;
-        }
 
         /* --- HỘP THOẠI NỔI KÍNH MỜ (CUSTOM FROSTED GLASS DIALOG) --- */
         .custom-dialog-backdrop {
@@ -3009,29 +2489,8 @@
         }
 
         /* ======================================================================
-           ACCORDION CỐ VẤN AI & BOTTOM SHEET ĐIỀU HƯỚNG
+           BOTTOM SHEET ĐIỀU HƯỚNG
            ====================================================================== */
-        .ai-advisor-accordion-toggle {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            width: 26px;
-            height: 26px;
-            border-radius: 6px;
-            background: #f3e8ff;
-            color: #6d28d9;
-            flex-shrink: 0;
-            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .ai-advisor-summary-inline {
-            display: none;
-            font-size: 12px;
-            font-weight: 500;
-            color: #64748b;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
         .dock-progress-badge {
             background: rgba(255, 255, 255, 0.22);
             color: #ffffff;
@@ -3102,9 +2561,6 @@
                 align-items: center !important;
                 gap: 6px !important;
                 margin-left: auto !important;
-            }
-            #header-key-label {
-                display: none;
             }
             #cloud-sync-badge span {
                 display: none;
@@ -3315,60 +2771,6 @@
                 max-width: 100% !important;
                 min-width: 0 !important;
             }
-            /* Cố vấn AI dạng Accordion thu gọn trên mobile */
-            .ai-advisor-card {
-                padding: 10px 14px !important;
-                margin-bottom: 12px !important;
-                border-radius: 10px !important;
-            }
-            .ai-advisor-header {
-                cursor: pointer;
-                user-select: none;
-                flex-wrap: nowrap !important;
-                gap: 8px !important;
-                padding-bottom: 10px;
-                margin-bottom: 10px;
-            }
-            .ai-advisor-title {
-                font-size: 13px !important;
-                flex: 1;
-                min-width: 0;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-            .ai-advisor-title span {
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-            }
-            .ai-advisor-accordion-toggle {
-                display: inline-flex !important;
-            }
-            .ai-advisor-card:not(.mobile-accordion-collapsed) .ai-advisor-accordion-toggle {
-                transform: rotate(180deg);
-            }
-            .ai-advisor-card.mobile-accordion-collapsed .ai-advisor-header {
-                border-bottom: none !important;
-                padding-bottom: 0 !important;
-                margin-bottom: 0 !important;
-            }
-            .ai-advisor-card.mobile-accordion-collapsed .ai-advisor-content,
-            .ai-advisor-card.mobile-accordion-collapsed .ai-advisor-empty,
-            .ai-advisor-card.mobile-accordion-collapsed .ai-advisor-actions-row {
-                display: none !important;
-            }
-            .ai-advisor-actions-row {
-                width: 100%;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 8px;
-                margin-bottom: 8px;
-                padding-bottom: 8px;
-                border-bottom: 1px dashed #e9d5ff;
-            }
 
             /* Ẩn hoàn toàn nút Tạo Đề Gộp trên mobile */
             #combine-action-area {
@@ -3529,11 +2931,7 @@
             .q-container-inner,
             .option-item,
             .option-content-wrap,
-            .exam-explanation-box,
-            .detailed-solution-wrapper,
-            .detailed-solution-card,
-            .ai-diagnostics-card,
-            .socratic-hint-box {
+            .exam-explanation-box {
                 min-width: 0 !important;
                 max-width: 100% !important;
                 box-sizing: border-box !important;
@@ -3542,10 +2940,7 @@
             }
             .q-content,
             .option-text-body,
-            .exam-explanation-content,
-            .detailed-solution-body,
-            .ai-diagnostics-body,
-            .socratic-hint-body {
+            .exam-explanation-content {
                 min-width: 0 !important;
                 max-width: 100% !important;
                 overflow-x: auto !important;
@@ -3554,9 +2949,7 @@
                 box-sizing: border-box !important;
             }
             .exam-explanation-content pre,
-            .exam-explanation-content code,
-            .detailed-solution-body pre,
-            .ai-diagnostics-body pre {
+            .exam-explanation-content code {
                 max-width: 100% !important;
                 overflow-x: auto !important;
             }
@@ -3823,10 +3216,6 @@
                 <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>Cài đặt App</span>
             </button>
-            <button onclick="openApiKeyModal()" style="background: #ffffff; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 7px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px; transition: 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#ffffff'" title="Cài đặt Gemini API Key">
-                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-                <span id="header-key-label">Gemini Key</span>
-            </button>
             <span id="cloud-sync-badge" class="cloud-status" onclick="handleCloudBadgeClick()">
                 <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
                 <span>Đang kết nối Cloud...</span>
@@ -3845,7 +3234,7 @@
                         <span>Workspace Ôn Luyện THPT Quốc Gia & TSA</span>
                     </div>
                     <h1>Hệ thống quản lý tủ đề & phân tích năng lực chuyên sâu</h1>
-                    <p>Nền tảng luyện đề cá nhân hóa theo chương trình GDPT 2018 & TSA Bách Khoa, tích hợp Cố vấn AI và tự động tổng hợp câu sai.</p>
+                    <p>Nền tảng luyện đề cá nhân hóa theo chương trình GDPT 2018 & TSA Bách Khoa, hỗ trợ xem lại lời giải chi tiết và xuất dữ liệu bài làm.</p>
                 </div>
             </div>
 
@@ -3941,9 +3330,9 @@
                     <div class="home-feature-item">
                         <div class="home-feature-head">
                             <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                            <span>2. Cố Vấn Học Tập AI Ba Tầng</span>
+                            <span>2. Chấm Điểm & Xuất Dữ Liệu Markdown</span>
                         </div>
-                        <div class="home-feature-body">Đánh giá chuyên đề hổng kiến thức chuẩn GDPT 2018, phân tích chiến thuật thời gian và mổ xẻ chi tiết từng câu sai.</div>
+                        <div class="home-feature-body">Tự động chấm điểm chuẩn GDPT 2018 & TSA, thống kê thời gian từng câu và xuất dữ liệu bài làm để tự phân tích.</div>
                     </div>
                     <div class="home-feature-item">
                         <div class="home-feature-head">
@@ -3971,7 +3360,7 @@
                         <span>Tủ Sách Đề Thi Theo Môn</span>
                     </h2>
                     <p style="font-size: 13.5px; color: #64748b; margin: 0;">
-                        Chọn môn học để xem bộ đề, luyện thi và nhận đánh giá từ Cố vấn AI
+                        Chọn môn học để xem bộ đề, luyện thi và xem lại lời giải chi tiết
                     </p>
                 </div>
                 <div>
@@ -4177,8 +3566,6 @@
                 </div>
                 <!-- BANNER THÔNG BÁO CHO TÀI KHOẢN KHÁCH NẾU MÔN BỊ KHÓA -->
                 <div id="guest-locked-subject-banner" class="guest-locked-subject-banner" style="display: none;"></div>
-                <!-- WIDGET CỐ VẤN AI THEO MÔN -->
-                <div id="ai-advisor-container"></div>
                 <div class="top-action-bar">
                     <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 280px; flex-wrap: wrap;">
                         <strong id="current-filter-title" style="color: #0f172a; font-size: 15px; white-space: nowrap;">Đang xem: Tất cả đề thi</strong>
@@ -4227,8 +3614,6 @@
                         <button class="d-btn btn-practice" onclick="openSessionConfig('practice')">Luyện Tập</button>
                         <button class="d-btn btn-exam" onclick="openSessionConfig('exam')">Thi Thử</button>
                     </div>
-                    <!-- TẦNG 2: BÁO CÁO CHIẾN THUẬT BÀI THI GẦN NHẤT -->
-                    <div id="detail-exam-tactics-widget" style="display: none;"></div>
                     <h4 style="margin-bottom: 15px; color: #475569; display: flex; align-items: center; gap: 7px;">
                         <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                         <span>Lịch sử làm bài</span>
@@ -4267,76 +3652,6 @@
             </button>
             <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
                 <button onclick="closeImportOptionsModal()" style="padding: 6px 14px; cursor: pointer;">Hủy</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL CÀI ĐẶT GEMINI API KEY -->
-    <div id="api-key-modal" class="modal-overlay">
-        <div class="modal-content" style="width: 530px; max-width: 95vw;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 style="color: #7c3aed; margin: 0; font-size: 18px; display:flex; align-items:center; gap:8px;">
-                    <svg class="icon-svg lg" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-                    <span>Cài Đặt Gemini API Key</span>
-                </h3>
-                <button onclick="closeApiKeyModal()" style="background:none; border:none; font-size:18px; cursor:pointer; color:#94a3b8;">✕</button>
-            </div>
-            
-            <div class="cfg-row">
-                <label>Gemini API Key:</label>
-                <div style="position: relative;">
-                    <input type="password" id="gemini-key-input" class="cfg-input" placeholder="Dán khóa AIzaSy... vào đây" style="padding-right: 40px;">
-                    <button type="button" onclick="toggleKeyVisibility()" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #64748b; display:flex; align-items:center;" title="Hiện / Ẩn Key">
-                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    </button>
-                </div>
-                <div style="font-size: 11.5px; color: #94a3b8; margin-top: 5px;">
-                    Dùng key miễn phí từ Google AI Studio, không tốn tiền.
-                </div>
-                <div style="font-size: 12px; color: #64748b; margin-top: 4px;">
-                    Chưa có API key? Lấy miễn phí tại: <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: #7c3aed; text-decoration: underline; font-weight: bold;">Google AI Studio</a>
-                </div>
-            </div>
-
-            <div class="cfg-row">
-                <label for="gemini-model-input">Tên Model AI (gemini_model):</label>
-                <div style="position: relative;">
-                    <input type="text" id="gemini-model-input" class="cfg-input" list="gemini-model-options" placeholder="gemini-3.8-flash">
-                    <datalist id="gemini-model-options">
-                        <option value="gemini-3.8-flash">gemini-3.8-flash (Mặc định)</option>
-                        <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng - Nhanh & ổn định)</option>
-                        <option value="gemini-1.5-flash">gemini-1.5-flash (Bản tiêu chuẩn)</option>
-                        <option value="gemini-2.0-flash">gemini-2.0-flash (Tốc độ cao)</option>
-                        <option value="gemini-2.5-pro">gemini-2.5-pro (Mô hình tư duy sâu)</option>
-                    </datalist>
-                </div>
-            </div>
-
-            <!-- MỨC ĐỘ TƯ DUY CỦA AI (THINKING LEVEL SLIDER) -->
-            <div class="cfg-row" style="margin-top: 18px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <label for="thinking-slider" style="margin-bottom: 0; display: flex; align-items: center; gap: 6px;">
-                        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
-                        <span>Mức độ tư duy của AI:</span>
-                    </label>
-                    <span id="thinking-badge" class="badge-thinking-level badge-thinking-medium">MEDIUM (Cân bằng)</span>
-                </div>
-
-                <div class="thinking-slider-wrap">
-                    <input type="range" min="1" max="3" step="1" id="thinking-slider" value="2" oninput="onThinkingSliderInput(this.value)">
-                    <div class="thinking-track-notches">
-                        <span class="notch"></span>
-                        <span class="notch"></span>
-                        <span class="notch"></span>
-                    </div>
-                </div>
-
-                <div class="thinking-scale-labels" style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:600; color:#64748b; margin-top:6px;"><span>Nhanh (Low)</span><span>Cân bằng (Medium)</span><span>Sâu sắc (High)</span></div>
-            </div>
-
-<div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px;">
-                <button onclick="closeApiKeyModal()" style="padding: 8px 16px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; cursor: pointer;">Hủy</button>
-                <button onclick="saveApiKeySettings()" style="padding: 8px 18px; background: #7c3aed; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Lưu Cài Đặt</button>
             </div>
         </div>
     </div>
@@ -4786,10 +4101,6 @@
 
         // --- 1. KHỞI TẠO FIREBASE CLOUD SYNC, AUTHENTICATION & GUEST MODE ---
         window.isGuestMode = false;
-        let guestGeminiApiKey = '';
-        let guestGeminiModel = 'gemini-3.8-flash';
-        let guestGeminiThinkingLevel = 'MEDIUM';
-        const detailedSolutionMemCache = {};
         const dbName = "TSA_Library_Database_V7"; 
         const storeName = "library";
         const subjectMap = { 
@@ -4804,7 +4115,6 @@
             "tsa": "TSA", 
             "other": "KHÁC" 
         };
-        let cachedAiAdvisor = {};
         let cachedExamHistory = {};
         let cachedDrafts = {};
         let guestDrafts = {};
@@ -4937,17 +4247,11 @@
                     ]); 
                 } catch(e) {}
                 window.library = library;
-                cachedAiAdvisor = {};
                 cachedExamHistory = {};
                 guestDrafts = {};
                 activeDetailKey = null;
-                guestGeminiApiKey = '';
-                guestGeminiModel = 'gemini-3.8-flash';
-                guestGeminiThinkingLevel = 'MEDIUM';
             }
 
-            updateHeaderKeyStatus();
-            updateAiKeyStatusBar();
             updateAdminGuestToggleUI(currentFilter);
 
             const lockScreen = document.getElementById('pin-lock-screen');
@@ -5013,18 +4317,7 @@
                     console.error("Lỗi Realtime Database (library once):", error);
                 });
 
-                // 2. Lắng nghe realtime dữ liệu Cố vấn AI
-                cloudDB.ref('ai_advisor').on('value', (snapshot) => {
-                    if (window.isGuestMode) return;
-                    cachedAiAdvisor = snapshot.val() || {};
-                    if (currentFilter && currentFilter !== 'all' && document.getElementById('dashboard-view') && document.getElementById('dashboard-view').style.display !== 'none') {
-                        renderAiAdvisorWidget(currentFilter);
-                    }
-                }, (error) => {
-                    console.error("Lỗi Realtime Database (ai_advisor):", error);
-                });
-
-                // 3. Lắng nghe realtime dữ liệu Lịch sử làm bài
+                // 2. Lắng nghe realtime dữ liệu Lịch sử làm bài
                 cloudDB.ref('exam_history').on('value', (snapshot) => {
                     if (window.isGuestMode) return;
                     cachedExamHistory = snapshot.val() || {};
@@ -5071,7 +4364,6 @@
         function detachCloudListeners() {
             if (cloudDB && cloudListenersInitialized) {
                 try {
-                    cloudDB.ref('ai_advisor').off();
                     cloudDB.ref('exam_history').off();
                     cloudDB.ref('drafts').off();
                     cloudDB.ref('guest_access').off();
@@ -5229,8 +4521,6 @@
                     await firebase.auth().signInWithEmailAndPassword('admin@bntz.com', entered);
                 }
                 try { library = await getAllFromDB(); } catch (dbErr) {}
-                updateHeaderKeyStatus();
-                updateAiKeyStatusBar();
                 updateAdminGuestToggleUI(currentFilter);
                 if (window._pendingLockedExamKey && library[window._pendingLockedExamKey]) { const k = window._pendingLockedExamKey; window._pendingLockedExamKey = null; openDetailView(k); }
                 renderHomeStats();
@@ -5314,109 +4604,7 @@
 
         checkPinLockStatus();
 
-        // MA TRẬN CHUYÊN ĐỀ CHUẨN SGK MỚI (GDPT 2018) & TSA
-        const SUBJECT_CURRICULUM_MATRIX = {
-            toan: {
-                name: "Môn Toán học 12 (GDPT 2018)",
-                topics: [
-                    "Ứng dụng đạo hàm để khảo sát và vẽ đồ thị của hàm số (Tính đơn điệu, cực trị, giá trị lớn nhất - nhỏ nhất, đường tiệm cận, bảng biến thiên & tương giao đồ thị)",
-                    "Vectơ và hệ toạ độ trong không gian Oxyz (Tọa độ vectơ, toạ độ điểm, tích vô hướng, phương trình mặt phẳng, đường thẳng, mặt cầu)",
-                    "Các số đặc trưng đo mức độ phân tán cho mẫu số liệu ghép nhóm (Khoảng biến thiên, khoảng tứ phân vị, phương sai, độ lệch chuẩn)",
-                    "Xác suất có điều kiện và công thức xác suất toàn phần, công thức Bayes",
-                    "Nguyên hàm, tích phân và ứng dụng hình học (Diện tích hình phẳng, thể tích khối tròn xoay)"
-                ],
-                notes: "Chương trình mới GDPT 2018 tuyệt đối KHÔNG có Số phức."
-            },
-            ly: {
-                name: "Môn Vật lý 12 (GDPT 2018)",
-                topics: [
-                    "Vật lý nhiệt (Nội năng, định luật 1 nhiệt động lực học, thang nhiệt độ Kelvin, nhiệt dung riêng, nhiệt nóng chảy riêng, nhiệt hoá hơi riêng)",
-                    "Khí lý tưởng (Mô hình động học phân tử, phương trình trạng thái khí lý tưởng pV/T = const, định luật Boyle, định luật Charles, áp suất chất khí)",
-                    "Từ trường (Cảm ứng từ, lực từ tác dụng lên đoạn dây mang dòng điện, cảm ứng điện từ, từ thông, suất điện động cảm ứng, hiện tượng tự cảm)",
-                    "Vật lý hạt nhân (Cấu tạo hạt nhân, năng lượng liên kết, độ hụt khối, hiện tượng phóng xạ, phản ứng phân hạch và phản ứng nhiệt hạch)"
-                ],
-                notes: "Chương trình mới GDPT 2018 KHÔNG dùng Dao động cơ, Sóng cơ hay Điện xoay chiều của sách cũ."
-            },
-            hoa: {
-                name: "Môn Hóa học 12 (GDPT 2018)",
-                topics: [
-                    "Ester - Lipid (Cấu tạo, tính chất ester, chất béo, xà phòng và chất giặt rửa tổng hợp)",
-                    "Carbohydrate (Glucose, Fructose, Saccharose, Maltose, Tinh bột, Cellulose)",
-                    "Hợp chất chứa Nitrogen (Amine, Amino acid, Peptide, Protein và Enzyme)",
-                    "Polymer và vật liệu polymer (Chất dẻo, tơ sợi, cao su, keo dán tổng hợp)",
-                    "Pin điện và điện phân (Cặp oxi hoá - khử, thế điện cực chuẩn, pin Galvani, ăn mòn kim loại, phương pháp điện phân dung dịch & nóng chảy)",
-                    "Sơ lược về kim loại chuyển tiếp dãy thứ nhất và Phức chất (Cấu tạo phức chất, liên kết cho nhận, danh pháp, màu sắc và ứng dụng)"
-                ],
-                notes: "Chương trình mới GDPT 2018 chú trọng Kim loại chuyển tiếp, Phức chất, Pin điện & Hoá học hữu cơ cấu trúc."
-            },
-            sinh: {
-                name: "Môn Sinh học 12 (GDPT 2018)",
-                topics: [
-                    "Di truyền phân tử và di truyền tế bào (Cơ chế truyền thông tin di truyền DNA - RNA - Protein, đột biến gene, đột biến nhiễm sắc thể)",
-                    "Tính quy luật của hiện tượng di truyền (Di truyền Mendel, tương tác gene, liên kết gene, hoán vị gene, di truyền liên kết giới tính)",
-                    "Di truyền học quần thể và di truyền học người (Cấu trúc vốn gene quần thể, định luật Hardy - Weinberg, tư vấn di truyền và phả hệ)",
-                    "Tiến hóa và các nhân tố tiến hóa (Học thuyết tiến hóa hiện đại, chọn lọc tự nhiên, di - nhập gene, phiêu bạt di truyền, hình thành loài)",
-                    "Sinh thái học và môi trường (Sinh thái học cá thể, quần thể, quần xã, hệ sinh thái, chuỗi và lưới thức ăn, bảo vệ đa dạng sinh học)"
-                ]
-            },
-            anh: {
-                name: "Môn Tiếng Anh (GDPT 2018)",
-                topics: [
-                    "Ngữ âm (Pronunciation & Word Stress)",
-                    "Ngữ pháp trọng điểm (Thì động từ, câu bị động, câu điều kiện, mệnh đề quan hệ, đảo ngữ, câu gián tiếp)",
-                    "Từ vựng & Cụm từ cố định (Collocations, Phrasal verbs, Idioms, Word forms)",
-                    "Giao tiếp xã hội và Chức năng ngôn ngữ (Situational responses)",
-                    "Kỹ năng Đọc hiểu (Cloze text, Reading for main ideas, Inferences, Contextual vocabulary)"
-                ]
-            },
-            van: {
-                name: "Môn Ngữ văn (GDPT 2018)",
-                topics: [
-                    "Đọc hiểu văn bản văn học (Hình tượng thẩm mỹ, giá trị tư tưởng nghệ thuật, phong cách biểu đạt)",
-                    "Đọc hiểu văn bản nghị luận và thông tin (Luận điểm, lí lẽ, dẫn chứng, thao tác lập luận, quan điểm tác giả)",
-                    "Tiếng Việt thực hành (Biện pháp nghệ thuật, ngữ cảnh, nghĩa của từ, liên kết văn bản)",
-                    "Viết bài nghị luận xã hội (Bàn luận về hiện tượng đời sống hoặc tư tưởng đạo lý)",
-                    "Viết bài nghị luận văn học (Phân tích, so sánh, cảm thụ đoạn trích/tác phẩm)"
-                ]
-            },
-            su: {
-                name: "Môn Lịch sử 12 (GDPT 2018)",
-                topics: [
-                    "Thế giới trong và sau Chiến tranh Lạnh (Trật tự thế giới hai cực, xu thế đa cực, toàn cầu hóa)",
-                    "ASEAN: Những chặng đường lịch sử (Hình thành, phát triển, mục tiêu và vị thế)",
-                    "Cách mạng tháng Tám 1945, Chiến tranh giải phóng dân tộc và bảo vệ Tổ quốc (1945 - 1975)",
-                    "Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến nay (Thành tựu kinh tế, chính trị, xã hội và bài học)",
-                    "Lịch sử đối ngoại của Việt Nam thời hiện đại"
-                ]
-            },
-            tin: {
-                name: "Môn Tin học 12 (GDPT 2018)",
-                topics: [
-                    "Máy tính và xã hội tri thức (Trí tuệ nhân tạo AI, ứng dụng AI trong khoa học và đời sống)",
-                    "Mạng máy tính và Internet (Giao thức mạng TCP/IP, thiết bị mạng Switch/Router/Modem, cấu hình mạng LAN & WLAN)",
-                    "Đạo đức, pháp luật và văn hóa trong môi trường số (Giao tiếp nhân văn trên không gian mạng, bảo mật dữ liệu)",
-                    "Giải quyết vấn đề với sự trợ giúp của máy tính (Tạo trang web bằng HTML5, định dạng CSS3, biểu mẫu và bố cục web)",
-                    "Khoa học máy tính & Tin học ứng dụng (Cơ sở dữ liệu quan hệ SQL, cấu trúc dữ liệu, thuật toán tìm kiếm - sắp xếp, mô phỏng)"
-                ]
-            },
-            tsa: {
-                name: "Đánh giá tư duy TSA Bách Khoa",
-                topics: [
-                    "Tư duy Toán học (Mô hình hóa toán học, giải quyết vấn đề toán học, diễn giải số liệu, xác suất thống kê)",
-                    "Tư duy Đọc hiểu (Đọc hiểu văn bản khoa học, kỹ thuật, công nghệ, bài báo nghiên cứu, suy luận logic)",
-                    "Tư duy Khoa học / Giải quyết vấn đề (Vật lý, Hóa học, Sinh học thực nghiệm, phân tích dữ liệu thí nghiệm đời sống)"
-                ]
-            },
-            other: {
-                name: "Môn học khác / Đề thi tổng hợp",
-                topics: [
-                    "Kiến thức nền tảng và phương pháp tư duy suy luận",
-                    "Vận dụng kỹ năng giải quyết bài tập trắc nghiệm tổng hợp"
-                ]
-            }
-        };
-
-        // Cache cho Cố vấn AI, Lịch sử thi và Bản nháp (Drafts)
+        // Cache cho Lịch sử thi và Bản nháp (Drafts)
         const LOCAL_DRAFTS_STORAGE_KEY = 'bntz_exam_drafts';
 
         function loadLocalDrafts() {
@@ -5539,7 +4727,6 @@
                 totalSeconds: typeof currentSession.totalSeconds === 'number' ? currentSession.totalSeconds : 0,
                 initialTotalSeconds: currentSession.initialTotalSeconds || currentSession.totalSeconds || 0,
                 questionTimeSpent: { ...(currentSession.questionTimeSpent || {}) },
-                hintsOpened: { ...(currentSession.hintsOpened || {}) },
                 answeredCount: answeredCount,
                 totalQuestions: totalQ,
                 updatedAt: Date.now()
@@ -5676,42 +4863,10 @@
         let activeDetailKey = null; 
         let isCombineMode = false;
         let currentSearchQuery = '';
-        let aiSelectedFiles = [];
-        let currentAiExtractedData = null;
         
-        let currentSession = { mode: '', subjectKey: '', subject: '', questions: [], answers: {}, bookmarks: {}, currentIndex: 0, totalSeconds: 0, intervalTotal: null, isSubmitted: false, scoreCard: {}, questionTimeSpent: {}, hintsOpened: {} };
+        let currentSession = { mode: '', subjectKey: '', subject: '', questions: [], answers: {}, bookmarks: {}, currentIndex: 0, totalSeconds: 0, intervalTotal: null, isSubmitted: false, scoreCard: {}, questionTimeSpent: {} };
         Object.defineProperty(window, 'currentSession', { get() { return currentSession; }, set(v) { currentSession = v; }, configurable: true });
         let cfgMode = '';
-        
-        // --- SOCRATIC HINT CACHE & TIME HELPERS ---
-        const socraticHintCache = {};
-
-        function getCachedSocraticHint(key) {
-            if (socraticHintCache[key]) return socraticHintCache[key];
-            if (window.isGuestMode) return null;
-            try {
-                const stored = sessionStorage.getItem('socratic_' + key);
-                if (stored) {
-                    socraticHintCache[key] = stored;
-                    return stored;
-                }
-            } catch {}
-            return null;
-        }
-
-        function setCachedSocraticHint(key, text) {
-            socraticHintCache[key] = text;
-            if (window.isGuestMode) return;
-            try {
-                sessionStorage.setItem('socratic_' + key, text);
-            } catch {}
-        }
-
-        function getSocraticHintKey(q, idx) {
-            const examKey = currentSession.subjectKey || 'exam';
-            const textSnippet = (q && q.text) ? q.text.replace(/\s+/g, ' ').trim().substring(0, 35) : ('q' + idx);
-            return `${examKey}_${idx}_${textSnippet}`;
-        }
 
         function formatSeconds(sec) {
             if (!sec || isNaN(sec) || sec <= 0) return '0s';
@@ -5791,14 +4946,6 @@
             }
         }
 
-        // Định dạng lời chẩn đoán AI; làm nổi bật cờ cảnh báo trung lập khi AI tự giải ra đáp án khác đề.
-        function formatAiDiagnosisHtml(text) {
-            const raw = (typeof text === 'string') ? text : JSON.stringify(text);
-            return formatAiMarkdown(raw).replace(
-                /\[\s*(?:\u26A0\uFE0F?\s*)?Nghi vấn đáp án:([^\]]*)\]/g,
-                (m, body) => `<div class="answer-doubt-flag"><svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" style="vertical-align:text-bottom; margin-right:4px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><strong>Nghi vấn đáp án:</strong>${body}</div>`
-            );
-        }
         
         let pasteTarget = 'question'; 
         let tempQuestionImage = null;
@@ -6099,186 +5246,6 @@
         }
 
         function toggleSidebar() { document.getElementById('main-sidebar').classList.toggle('collapsed'); }
-
-        // --- IMPORT & GEMINI KEY ISOLATION ---
-        function getGeminiApiKey() {
-            if (window.isGuestMode) return guestGeminiApiKey || '';
-            return localStorage.getItem('gemini_api_key') || '';
-        }
-
-        function getGeminiModel() {
-            if (window.isGuestMode) return guestGeminiModel || 'gemini-3.8-flash';
-            return localStorage.getItem('gemini_model') || 'gemini-3.8-flash';
-        }
-
-        // --- GEMINI THINKING LEVEL CONFIG ---
-        const THINKING_LEVEL_MAP = {
-            1: 'LOW',
-            2: 'MEDIUM',
-            3: 'HIGH'
-        };
-        const THINKING_STEP_MAP = {
-            'LOW': 1,
-            'MEDIUM': 2,
-            'HIGH': 3
-        };
-
-        function getGeminiThinkingLevel() {
-            if (window.isGuestMode) {
-                const gRaw = (guestGeminiThinkingLevel || 'MEDIUM').toUpperCase();
-                return ['LOW', 'MEDIUM', 'HIGH'].includes(gRaw) ? gRaw : 'MEDIUM';
-            }
-            const raw = (localStorage.getItem('gemini_thinking_level') || 'MEDIUM').toUpperCase();
-            if (['LOW', 'MEDIUM', 'HIGH'].includes(raw)) return raw;
-            return 'MEDIUM';
-        }
-
-        function updateThinkingSliderUI(step) {
-            step = parseInt(step) || 2;
-            const slider = document.getElementById('thinking-slider');
-            if (slider) slider.value = step;
-
-            const badge = document.getElementById('thinking-badge');
-            const level = THINKING_LEVEL_MAP[step] || 'MEDIUM';
-
-            if (badge) {
-                badge.className = 'badge-thinking-level';
-                if (step === 1) {
-                    badge.classList.add('badge-thinking-low');
-                    badge.innerHTML = 'LOW (Nhanh)';
-                } else if (step === 2) {
-                    badge.classList.add('badge-thinking-medium');
-                    badge.innerHTML = 'MEDIUM (Cân bằng)';
-                } else if (step === 3) {
-                    badge.classList.add('badge-thinking-high');
-                    badge.innerHTML = 'HIGH (Sâu sắc)';
-                }
-            }
-
-            if (slider) {
-                let percent = ((step - 1) / 2) * 100;
-                let color = step === 1 ? '#3b82f6' : (step === 2 ? '#7c3aed' : '#db2777');
-                slider.style.background = `linear-gradient(to right, ${color} 0%, ${color} ${percent}%, #e2e8f0 ${percent}%, #e2e8f0 100%)`;
-                slider.style.setProperty('--thumb-color', color);
-            }
-        }
-
-        function onThinkingSliderInput(val) {
-            const step = parseInt(val) || 2;
-            const level = THINKING_LEVEL_MAP[step] || 'MEDIUM';
-            if (window.isGuestMode) {
-                guestGeminiThinkingLevel = level;
-            } else {
-                localStorage.setItem('gemini_thinking_level', level);
-            }
-            updateThinkingSliderUI(step);
-            updateAiKeyStatusBar();
-        }
-
-        function setThinkingLevelStep(step) {
-            onThinkingSliderInput(step);
-        }
-
-        async function callGeminiGenerateContent(apiUrl, requestBody) {
-            let res = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(requestBody)
-            });
-
-            if (!res.ok) {
-                let errMsg = res.statusText;
-                try {
-                    const errJson = await res.json();
-                    errMsg = errJson.error?.message || errMsg;
-                    // Fallback tự động nếu model không hỗ trợ thinkingConfig (ví dụ model 1.5):
-                    if (errMsg && errMsg.toLowerCase().includes('thinking') && requestBody.generationConfig?.thinkingConfig) {
-                        console.warn("Model không hỗ trợ thinkingConfig, đang tự động gửi lại không kèm thinking...", errMsg);
-                        const fallbackBody = JSON.parse(JSON.stringify(requestBody));
-                        delete fallbackBody.generationConfig.thinkingConfig;
-                        const fallbackRes = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(fallbackBody)
-                        });
-                        if (fallbackRes.ok) return fallbackRes;
-                    }
-                } catch {}
-                throw new Error(`Gemini API (${res.status}): ${errMsg}`);
-            }
-            return res;
-        }
-
-        function updateHeaderKeyStatus() {
-            const key = getGeminiApiKey();
-            const label = document.getElementById('header-key-label');
-            if (label) {
-                if (key) {
-                    label.innerText = window.isGuestMode ? 'Gemini Key (Tạm thời)' : 'Gemini Key (Đã lưu)';
-                    label.style.color = '#7c3aed';
-                } else {
-                    label.innerText = 'Nhập Key Gemini';
-                    label.style.color = '#475569';
-                }
-            }
-        }
-
-        function openApiKeyModal() {
-            const key = getGeminiApiKey();
-            const model = getGeminiModel();
-            const thinkingLevel = getGeminiThinkingLevel();
-            document.getElementById('gemini-key-input').value = key;
-            const modelEl = document.getElementById('gemini-model-input') || document.getElementById('gemini-model-select');
-            if (modelEl) modelEl.value = model;
-
-            const step = THINKING_STEP_MAP[thinkingLevel] || 2;
-            updateThinkingSliderUI(step);
-
-            document.getElementById('api-key-modal').style.display = 'flex';
-        }
-
-        function closeApiKeyModal() {
-            document.getElementById('api-key-modal').style.display = 'none';
-        }
-
-        function toggleKeyVisibility() {
-            const input = document.getElementById('gemini-key-input');
-            input.type = input.type === 'password' ? 'text' : 'password';
-        }
-
-        async function saveApiKeySettings() {
-            const key = document.getElementById('gemini-key-input').value.trim();
-            const modelEl = document.getElementById('gemini-model-input') || document.getElementById('gemini-model-select');
-            let model = (modelEl ? modelEl.value.trim() : '') || 'gemini-3.8-flash';
-
-            const slider = document.getElementById('thinking-slider');
-            const step = slider ? parseInt(slider.value) || 2 : 2;
-            const thinkingLevel = THINKING_LEVEL_MAP[step] || 'MEDIUM';
-
-            if (window.isGuestMode) {
-                guestGeminiApiKey = key;
-                guestGeminiModel = model;
-                guestGeminiThinkingLevel = thinkingLevel;
-            } else {
-                localStorage.setItem('gemini_api_key', key);
-                localStorage.setItem('gemini_model', model);
-                localStorage.setItem('gemini_thinking_level', thinkingLevel);
-            }
-
-            updateHeaderKeyStatus();
-            updateAiKeyStatusBar();
-            closeApiKeyModal();
-            if (window.isGuestMode) {
-                await showCustomAlert({ title: "Lưu cấu hình AI", message: `Đã lưu cấu hình AI tạm thời trên phiên Khách (RAM)!<br>• Model: <strong>${escapeHtml(model)}</strong><br>• Mức độ tư duy: <strong>${escapeHtml(thinkingLevel)}</strong>` });
-            } else {
-                await showCustomAlert({ title: "Lưu cấu hình AI", message: `Đã lưu cấu hình AI thành công!<br>• Model: <strong>${escapeHtml(model)}</strong><br>• Mức độ tư duy: <strong>${escapeHtml(thinkingLevel)}</strong>` });
-            }
-        }
-
-        function updateAiKeyStatusBar() {
-            const textEl = document.getElementById('ai-key-status-text');
-            if (!textEl) return;
-        }
 
         // --- NẠP ĐỀ THI THỬ TSA (3 PHẦN) ---
         const TSA_PART_SPECS = [
@@ -6722,50 +5689,6 @@
             if (input) input.focus();
         }
 
-        // --- CỐ VẤN HỌC TẬP AI (AI ADVISOR) ---
-        function formatAiMarkdown(text) {
-            if (!text) return '';
-            let out = text
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-            
-            // Markdown tables
-            out = renderMarkdownTables(out);
-
-            // Inline code
-            out = out.replace(/`([^`]+)`/g, '<code style="background:#f1f5f9; color:#0f172a; padding:1px 5px; border-radius:4px; font-size:12px; font-family:monospace; border:1px solid #e2e8f0;">$1</code>');
-            // Bold
-            out = out.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            // Italic
-            out = out.replace(/\*(.*?)\*/g, '<em>$1</em>');
-            // Headers
-            out = out.replace(/^### (.*?)$/gm, '<h4 style="margin:16px 0 8px; color:#581c87; font-size:14.5px; font-weight:800; border-bottom:1px solid #f3e8ff; padding-bottom:4px; display:flex; align-items:center; gap:6px;">$1</h4>');
-            out = out.replace(/^## (.*?)$/gm, '<h3 style="margin:18px 0 8px; color:#3b0764; font-size:16px; font-weight:800;">$1</h3>');
-            out = out.replace(/^# (.*?)$/gm, '<h2 style="margin:20px 0 10px; color:#1e1b4b; font-size:17px; font-weight:800;">$1</h2>');
-            // Bullet points
-            out = out.replace(/^[*-] (.*?)$/gm, '<li style="margin-bottom:4px;">$1</li>');
-            out = out.replace(/(<li.*<\/li>\s*)+/g, '<ul style="margin:6px 0 10px 18px; padding-left:4px;">$&</ul>');
-            // Paragraph breaks
-            out = out.replace(/\n\n/g, '<div style="margin-bottom:8px;"></div>');
-            out = out.replace(/\n/g, '<br>');
-            out = out.replace(/<br>\s*(<div class="table-responsive">)/g, '$1');
-            out = out.replace(/(<\/div>)\s*<br>/g, '$1');
-            return out;
-        }
-
-                // --- QUẢN LÝ TRẠNG THÁI TÁC VỤ AI CHẠY NGẦM (TÁCH KHỎI DOM) ---
-        // taskId: 'advisor:<môn>' | 'hint:<khóa gợi ý>' | 'sol:<khóa lời giải>'; trạng thái: 'loading' | 'done' | 'error'
-        window.aiActiveTasks = window.aiActiveTasks || {};
-        function setAiTaskState(taskId, state) {
-            if (!taskId) return;
-            if (state) window.aiActiveTasks[taskId] = state;
-            else delete window.aiActiveTasks[taskId];
-        }
-        function getAiTaskState(taskId) {
-            return (window.aiActiveTasks && window.aiActiveTasks[taskId]) || null;
-        }
-
         // Tách HTML bảng điểm: cục điểm ghim ở #score-result-area, khối "Câu sai / Bỏ trống" nằm trong vùng cuộn (#wrong-list-area)
         function setScoreAreaHtml(html) {
             const area = document.getElementById('score-result-area');
@@ -6775,642 +5698,6 @@
             const i = str.indexOf('<div class="wrong-list-container"');
             area.innerHTML = i >= 0 ? str.slice(0, i) : str;
             if (wrongArea) wrongArea.innerHTML = i >= 0 ? str.slice(i) : '';
-        }
-
-        // Chỉ vẽ kết quả AI ra giao diện nếu câu hỏi / phiên làm bài đó vẫn đang hiển thị (tránh lỗi DOM khi đã chuyển view)
-        function isSocraticHintContextCurrent(cacheKey, idx) {
-            try {
-                const q = currentSession && currentSession.questions && currentSession.questions[idx];
-                return !!q && getSocraticHintKey(q, idx) === cacheKey && !!document.getElementById(`socratic-hint-container-${idx}`);
-            } catch (e) { return false; }
-        }
-        function isSolutionContextCurrent(solKey, idx) {
-            try {
-                return !!currentSession && `sol_${currentSession.subjectKey || 'exam'}_${idx}` === solKey && !!document.getElementById(`detailed-solution-container-${idx}`);
-            } catch (e) { return false; }
-        }
-
-        let isBackgroundAdvisorRunning = false;
-        window.justFinishedExam = false;
-        window._currentDetailExpandedState = false;
-
-        function getQuestionAiDiagnosis(qBreakdown, idx) {
-            if (!qBreakdown || typeof qBreakdown !== 'object') return null;
-            return qBreakdown[idx] 
-                || qBreakdown[idx.toString()] 
-                || qBreakdown[idx + 1] 
-                || qBreakdown[(idx + 1).toString()] 
-                || qBreakdown[`câu_${idx}`] 
-                || qBreakdown[`câu_${idx + 1}`] 
-                || qBreakdown[`câu_${idx}`.toLowerCase()] 
-                || qBreakdown[`câu_${idx + 1}`.toLowerCase()] 
-                || qBreakdown[`Câu ${idx + 1}`]
-                || qBreakdown[`câu ${idx + 1}`]
-                || qBreakdown[`Câu_${idx + 1}`]
-                || null;
-        }
-
-        function toggleCollapsibleCard(cardId) {
-            const card = document.getElementById(cardId);
-            if (!card) return;
-            card.classList.toggle('collapsed');
-        }
-
-        function renderDetailExamTacticsWidget(key, forceExpand) {
-            const widget = document.getElementById('detail-exam-tactics-widget');
-            if (!widget) return;
-            const data = library[key];
-            if (!data || !data.history || data.history.length === 0) {
-                widget.style.display = 'none';
-                widget.innerHTML = '';
-                return;
-            }
-            const latestHistory = data.history[0];
-            const hasTactics = latestHistory && latestHistory.exam_tactics;
-            const hasPerformance = latestHistory && latestHistory.exam_performance;
-
-            const isExpanded = (typeof forceExpand === 'boolean') ? forceExpand : !!window._currentDetailExpandedState;
-            const collapseClass = isExpanded ? '' : 'collapsed';
-
-            if (hasTactics || hasPerformance) {
-                widget.style.display = 'block';
-                const historyBadge = `Lần ${data.history.length} • ${latestHistory.date || ''}`;
-                const chevronSvg = `<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
-                let html = '';
-
-                if (hasTactics) {
-                    html += `
-                        <div class="collapsible-widget-card tactics-card ${collapseClass}" id="card-exam-tactics">
-                            <div class="collapsible-widget-header" onclick="toggleCollapsibleCard('card-exam-tactics')">
-                                <div class="collapsible-widget-title">
-                                    <span class="collapsible-arrow">${chevronSvg}</span>
-                                    <svg class="icon-svg icon-svg-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                    <span>Báo Cáo Chiến Thuật Làm Bài</span>
-                                </div>
-                                <span class="collapsible-widget-badge">${historyBadge}</span>
-                            </div>
-                            <div class="collapsible-widget-body">
-                                ${formatAiMarkdown(latestHistory.exam_tactics)}
-                            </div>
-                        </div>`;
-                }
-
-                if (hasPerformance) {
-                    html += `
-                        <div class="collapsible-widget-card performance-card ${collapseClass}" id="card-exam-performance">
-                            <div class="collapsible-widget-header" onclick="toggleCollapsibleCard('card-exam-performance')">
-                                <div class="collapsible-widget-title">
-                                    <span class="collapsible-arrow">${chevronSvg}</span>
-                                    <svg class="icon-svg icon-svg-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                                    <span>Đánh Giá Năng Lực & Điểm Cần Cải Thiện</span>
-                                </div>
-                                <span class="collapsible-widget-badge">${historyBadge}</span>
-                            </div>
-                            <div class="collapsible-widget-body">
-                                ${formatAiMarkdown(latestHistory.exam_performance)}
-                            </div>
-                        </div>`;
-                }
-
-                widget.innerHTML = html;
-                if (window.MathJax) {
-                    MathJax.typesetPromise([widget]).catch(err => console.log('MathJax tactics render error', err));
-                }
-            } else {
-                widget.style.display = 'none';
-                widget.innerHTML = '';
-            }
-        }
-
-        window.aiAdvisorMobileExpanded = window.aiAdvisorMobileExpanded || {};
-
-        function toggleAiAdvisorAccordion(sCode, e) {
-            if (window.innerWidth > 768) return;
-            if (e && e.target && e.target.closest('button')) return;
-            const card = e && e.currentTarget ? e.currentTarget.closest('.ai-advisor-card') : document.querySelector('#ai-advisor-container .ai-advisor-card');
-            if (!card) return;
-            const willCollapse = !card.classList.contains('mobile-accordion-collapsed');
-            card.classList.toggle('mobile-accordion-collapsed', willCollapse);
-            if (sCode) window.aiAdvisorMobileExpanded[sCode] = !willCollapse;
-        }
-
-        function renderAiAdvisorWidget(subject) {
-            const container = document.getElementById('ai-advisor-container');
-            if (!container) return;
-
-            if (!subject || subject === 'all') {
-                container.style.display = 'none';
-                container.innerHTML = '';
-                return;
-            }
-
-            container.style.display = 'block';
-            const sCode = subject.toLowerCase();
-            const advisor = cachedAiAdvisor[sCode];
-            const matrix = SUBJECT_CURRICULUM_MATRIX[sCode] || { name: subjectMap[sCode] || sCode.toUpperCase() };
-            const overviewText = advisor ? (advisor.subject_overview || advisor.adviceText) : null;
-            const advisorLoading = getAiTaskState('advisor:' + sCode) === 'loading';
-            const isCollapsedClass = window.aiAdvisorMobileExpanded[sCode] ? '' : 'mobile-accordion-collapsed';
-            const chevronHtml = `<span class="ai-advisor-accordion-toggle" aria-hidden="true"><svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>`;
-
-            if (overviewText) {
-                container.innerHTML = `
-                    <div class="ai-advisor-card ${isCollapsedClass}">
-                        <div class="ai-advisor-header" onclick="toggleAiAdvisorAccordion('${sCode}', event)">
-                            <div class="ai-advisor-title">
-                                <svg class="icon-svg icon-svg-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                                <span>Cố vấn AI · Chuyên Đề Cần Bổ Sung (${matrix.name})</span>
-                                <span id="ai-advisor-loading-indicator" style="display:${advisorLoading ? 'inline-flex' : 'none'}; font-size:12px; font-weight:normal; color:#7c3aed; margin-left:8px;">
-                                    <span class="ai-spinner" style="display:inline-block; width:14px; height:14px; border-width:2px; vertical-align:middle; margin-right:4px;"></span> Đang phân tích...
-                                </span>
-                            </div>
-                            ${chevronHtml}
-                            <div class="ai-advisor-actions-row" style="display:flex; align-items:center; gap:12px;">
-                                <span class="ai-advisor-meta" style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Cập nhật: ${advisor.updatedTimeStr || 'Vừa xong'} (${advisor.analyzedAttemptsCount || 1} bài làm gần nhất)</span>
-                                <button onclick="triggerManualAiAdvisor('${sCode}')" style="background:#7c3aed; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:0.2s;" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#7c3aed'">
-                                    <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                                    <span>Phân tích lại</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="ai-advisor-content" id="ai-advisor-body">
-                            ${formatAiMarkdown(overviewText)}
-                        </div>
-                    </div>`;
-            } else if (advisorLoading) {
-                container.innerHTML = `
-                    <div class="ai-advisor-card ${isCollapsedClass}" style="background: #faf5ff; border: 1.5px dashed #c4b5fd;">
-                        <div class="ai-advisor-header" style="border-bottom: 1px dashed #e9d5ff;" onclick="toggleAiAdvisorAccordion('${sCode}', event)">
-                            <div class="ai-advisor-title">
-                                <svg class="icon-svg icon-svg-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                                <span>Cố vấn AI · Đang phân tích (${matrix.name})</span>
-                                <span id="ai-advisor-loading-indicator" style="display:inline-flex; align-items:center; font-size:12px; font-weight:normal; color:#7c3aed; margin-left:8px;">
-                                    <span class="ai-spinner" style="display:inline-block; width:14px; height:14px; border-width:2px; vertical-align:middle; margin-right:4px;"></span> Đang phân tích ngầm...
-                                </span>
-                            </div>
-                            ${chevronHtml}
-                        </div>
-                        <div class="ai-advisor-empty" style="padding: 18px 10px;">
-                            <div style="display:flex; align-items:center; justify-content:center; gap:8px; color:#6d28d9; font-size:14px; font-weight:600;">
-                                <span class="ai-spinner" style="display:inline-block; width:16px; height:16px; border-width:2px;"></span>
-                                <span>Đang phân tích ngầm... Bạn có thể chuyển trang, kết quả sẽ được lưu lại tự động.</span>
-                            </div>
-                        </div>
-                    </div>`;
-            } else {
-                container.innerHTML = `
-                    <div class="ai-advisor-card ${isCollapsedClass}" style="background: #faf5ff; border: 1.5px dashed #c4b5fd;">
-                        <div class="ai-advisor-header" style="border-bottom: 1px dashed #e9d5ff;" onclick="toggleAiAdvisorAccordion('${sCode}', event)">
-                            <div class="ai-advisor-title">
-                                <svg class="icon-svg icon-svg-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                                <span>Cố vấn AI · Chuyên Đề Cần Bổ Sung (${matrix.name})</span>
-                                <span id="ai-advisor-loading-indicator" style="display:${advisorLoading ? 'inline-flex' : 'none'}; font-size:12px; font-weight:normal; color:#7c3aed; margin-left:8px;">
-                                    <span class="ai-spinner" style="display:inline-block; width:14px; height:14px; border-width:2px; vertical-align:middle; margin-right:4px;"></span> Đang phân tích...
-                                </span>
-                            </div>
-                            ${chevronHtml}
-                        </div>
-                        <div class="ai-advisor-empty">
-                            <div style="margin-bottom: 10px; color: #7c3aed; display: flex; justify-content: center;">
-                                <svg class="icon-svg icon-svg-lg" viewBox="0 0 24 24" style="width:28px; height:28px;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
-                            </div>
-                            <p style="margin-bottom: 12px; color: #475569; font-size: 14px; line-height: 1.5;">
-                                Bạn chưa có báo cáo cố vấn cho môn này. Hãy hoàn thành ít nhất 1 đề thi (tối thiểu 20% số câu) hoặc bấm nút <strong>Phân tích ngay</strong> bên dưới để AI đánh giá năng lực của bạn!
-                            </p>
-                            <button onclick="triggerManualAiAdvisor('${sCode}')" style="background:#7c3aed; color:white; border:none; padding:8px 18px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer; box-shadow:0 2px 4px rgba(124,58,237,0.25); display:inline-flex; align-items:center; gap:6px;">
-                                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                                <span>Phân tích ngay</span>
-                            </button>
-                        </div>
-                    </div>`;
-            }
-
-            if (window.MathJax) {
-                MathJax.typesetPromise([container]).catch(err => console.log('MathJax advisor render error', err));
-            }
-        }
-
-        async function triggerManualAiAdvisor(subject) {
-            const sCode = (subject || '').toLowerCase();
-            const taskId = 'advisor:' + sCode;
-            const key = getGeminiApiKey();
-            if (!key) {
-                await showCustomAlert({ title: "Chưa có Gemini API Key", message: "Vui lòng cài đặt Gemini API Key để kích hoạt Cố vấn AI!", subCode: subject });
-                openApiKeyModal();
-                return;
-            }
-            // Đang phân tích ngầm rồi -> chỉ cần giữ nguyên khung chờ, không chạy trùng
-            if (getAiTaskState(taskId) === 'loading') {
-                if (currentFilter === sCode) renderAiAdvisorWidget(sCode);
-                return;
-            }
-
-            // "Phân tích lại": làm trống ngay kết quả cũ, xóa cache cũ và bật trạng thái chờ mới
-            const prevRecord = cachedAiAdvisor[sCode];
-            delete cachedAiAdvisor[sCode];
-            setAiTaskState(taskId, 'loading');
-            if (currentFilter === sCode) renderAiAdvisorWidget(sCode);
-
-            try {
-                await runBackgroundAiAdvisor(subject, true);
-            } catch (err) {
-                console.error("Manual AI advisor error:", err);
-                setAiTaskState(taskId, 'error');
-                await showCustomAlert({ title: "Lỗi Cố vấn AI", message: "Lỗi khi Cố vấn AI phân tích:<br>" + escapeHtml(err.message || String(err)), subCode: subject });
-            } finally {
-                // Nếu lần phân tích mới không tạo được kết quả -> khôi phục báo cáo cũ để không mất dữ liệu
-                if (!cachedAiAdvisor[sCode] && prevRecord) cachedAiAdvisor[sCode] = prevRecord;
-                if (getAiTaskState(taskId) === 'loading') setAiTaskState(taskId, 'error');
-                // Chỉ vẽ lại nếu khung hiển thị còn tồn tại trên màn hình
-                if (currentFilter === sCode && document.getElementById('ai-advisor-container')) renderAiAdvisorWidget(sCode);
-            }
-        }
-
-        async function runBackgroundAiAdvisor(subject, isManual = false, targetExamId = null, historyPushKey = null) {
-            const sCode = (subject || '').toLowerCase();
-            if (!sCode || sCode === 'all') return;
-            // Chống chạy trùng tác vụ nền cùng môn
-            if (!isManual && getAiTaskState('advisor:' + sCode) === 'loading') return;
-
-            const apiKey = getGeminiApiKey();
-            if (!apiKey) {
-                if (isManual) {
-                    await showCustomAlert({ title: "Chưa có Gemini API Key", message: "Vui lòng cài đặt Gemini API Key để kích hoạt Cố vấn AI!", subCode: sCode });
-                    openApiKeyModal();
-                }
-                return;
-            }
-
-            // 1. Thu thập các lần làm bài gần nhất của môn học
-            let attempts = [];
-            if (cachedExamHistory && cachedExamHistory[sCode]) {
-                attempts = Object.values(cachedExamHistory[sCode]);
-            }
-
-            if (attempts.length === 0 && !window.isGuestMode && isCloudActive && cloudDB) {
-                try {
-                    const snap = await cloudDB.ref(`exam_history/${sCode}`).limitToLast(10).once('value');
-                    const val = snap.val();
-                    if (val) attempts = Object.values(val);
-                } catch (e) {
-                    console.warn("Read exam_history error:", e);
-                }
-            }
-
-            // Fallback: Quét lịch sử từ các đề trong thư viện hiện có nếu node exam_history chưa có
-            if (attempts.length === 0) {
-                for (const [key, exam] of Object.entries(library)) {
-                    const sub = exam.subject ? exam.subject.toLowerCase() : '';
-                    const match = (sCode === 'tsa') ? sub.includes('tsa') : (sub === sCode);
-                    if (match && exam.history && exam.history.length > 0) {
-                        exam.history.forEach(h => {
-                            const ansCount = h.answers ? Object.keys(h.answers).length : (h.correctCount || 0);
-                            const tot = h.totalQ || (h.questions ? h.questions.length : 0);
-                            let wrongList = [];
-                            if (h.wrongQs && h.questions) {
-                                wrongList = h.wrongQs.map(qIdx =>
-                                    buildWrongQuestionRecord(h.questions[qIdx] || {}, qIdx, h.answers ? h.answers[qIdx] : null, (h.timeSpent && h.timeSpent[qIdx]) || 0)
-                                );
-                            }
-                            const tSpent = h.timeSpent || {};
-                            const totSec = h.totalActiveSeconds || Object.values(tSpent).reduce((a, b) => a + b, 0);
-                            attempts.push({
-                                timestamp: h.timestamp || Date.now(),
-                                dateStr: h.date || '',
-                                examId: key,
-                                examTitle: exam.title || 'Đề thi',
-                                subject: sCode,
-                                score: parseFloat(h.score) || 0,
-                                correctCount: h.correctCount || 0,
-                                total: tot,
-                                answeredCount: ansCount,
-                                isEligibleForAi: tot > 0 && (ansCount / tot) >= 0.2,
-                                timeSpent: tSpent,
-                                totalActiveSeconds: totSec,
-                                avgSecondsPerQ: tot > 0 && totSec > 0 ? Math.round(totSec / tot) : 0,
-                                wrongQuestions: wrongList
-                            });
-                        });
-                    }
-                }
-            }
-
-            // 2. Chống spam: Lọc chỉ những lần làm bài hoàn thành >= 20% số câu
-            const validAttempts = attempts.filter(a => {
-                const tot = a.total || 0;
-                const ans = a.answeredCount !== undefined ? a.answeredCount : (a.correctCount || 0);
-                return tot > 0 && (ans / tot) >= 0.2;
-            });
-
-            if (validAttempts.length === 0) {
-                if (isManual) {
-                    await showCustomAlert({ title: "Chưa đủ dữ liệu phân tích", message: "Chưa có đủ dữ liệu bài thi hợp lệ của môn này!<br>Bạn cần làm ít nhất 1 bài thi (hoàn thành tối thiểu 20% số câu) để Cố vấn AI có cơ sở đánh giá.", subCode: sCode });
-                }
-                return;
-            }
-
-            // Lấy 3 đến 5 lần làm bài gần nhất (sắp xếp tăng dần theo thời gian)
-            validAttempts.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-            const recentAttempts = validAttempts.slice(-5);
-            const latestAtt = recentAttempts[recentAttempts.length - 1];
-
-            // 3. Tóm tắt các lần thi và các câu hỏi làm sai để đưa vào Prompt (kèm bản đồ thời gian và chi tiết Đúng/Sai, Điền số)
-            let attemptsSummary = "";
-            recentAttempts.forEach((att, idx) => {
-                attemptsSummary += `\n=== LẦN THI ${idx + 1} (${att.dateStr || 'Gần đây'}) ===\n`;
-                attemptsSummary += `Đề thi: "${att.examTitle}" | Điểm số: ${att.score}đ | Làm đúng: ${att.correctCount}/${att.total} câu\n`;
-                
-                const timeMap = att.timeSpent || {};
-                const totSec = att.totalActiveSeconds || Object.values(timeMap).reduce((a, b) => a + b, 0);
-                const avgSec = att.avgSecondsPerQ || (att.total > 0 && totSec > 0 ? Math.round(totSec / att.total) : 0);
-                
-                if (totSec > 0) {
-                    attemptsSummary += `Thời gian làm bài: ${Math.floor(totSec / 60)} phút ${totSec % 60} giây (Tốc độ trung bình: ~${avgSec} giây/câu)\n`;
-                }
-
-                // Bắt lỗi ẩu (< 20s mà sai) & bẫy sa lầy (> 180s mà sai)
-                const carelessList = [];
-                const trapList = [];
-                if (att.wrongQuestions && att.wrongQuestions.length > 0) {
-                    att.wrongQuestions.forEach(w => {
-                        const sec = (w.timeSpent !== undefined) ? w.timeSpent : (timeMap[w.qIndex - 1] || 0);
-                        if (sec > 0 && sec < 20) {
-                            carelessList.push(`Câu ${w.qIndex} (${sec}s)`);
-                        } else if (sec >= 180) {
-                            trapList.push(`Câu ${w.qIndex} (${Math.floor(sec / 60)}p ${sec % 60}s)`);
-                        }
-                    });
-                }
-
-                if (carelessList.length > 0) {
-                    attemptsSummary += `[BÁO ĐỘNG LỖI ẨU] (Làm < 20 giây nhưng trả lời SAI): ${carelessList.join(', ')}\n`;
-                }
-                if (trapList.length > 0) {
-                    attemptsSummary += `[BÁO ĐỘNG BẪY SA LẦY THỜI GIAN] (Ngồi quá 3 phút nhưng vẫn SAI): ${trapList.join(', ')}\n`;
-                }
-            });
-
-            // Chi tiết danh sách câu sai của đề thi mới nhất để AI lập question_breakdown
-            // (kèm đủ đề bài + phương án để AI TỰ GIẢI ĐỘC LẬP rồi mới đối chiếu với đáp án lưu trong đề)
-            const fmtAnsForAi = (type, val, opts) => {
-                if (val === null || val === undefined || val === '') return 'Bỏ trống';
-                const toLabel = (v) => { const i = parseInt(v); return (!isNaN(i) && labels[i]) ? labels[i] : String(v); };
-                if (type === 'multiple_choice') return toLabel(val);
-                if (type === 'multiple_response') {
-                    const arr = Array.isArray(val) ? val : Object.entries(val).filter(([k, v]) => v === true || v === 'true').map(([k]) => k);
-                    return arr.length ? arr.map(toLabel).join(', ') : 'Bỏ trống';
-                }
-                return typeof val === 'object' ? JSON.stringify(val) : String(val);
-            };
-
-            let latestWrongQsSummary = "";
-            if (latestAtt.wrongQuestions && latestAtt.wrongQuestions.length > 0) {
-                latestWrongQsSummary = `DANH SÁCH CÁC CÂU LÀM SAI / BỎ TRỐNG CẦN CHẨN ĐOÁN TRONG ĐỀ THI GẦN NHẤT ("${latestAtt.examTitle}"):\n`;
-                latestAtt.wrongQuestions.forEach(w => {
-                    const qZero = (w.qZeroIndex !== undefined) ? w.qZeroIndex : (w.qIndex - 1);
-                    const qSnippet = (w.question || '').replace(/\s+/g, ' ').trim();
-                    const sec = (w.timeSpent !== undefined) ? w.timeSpent : 0;
-                    const timeTag = sec > 0 ? ` [Dừng ${sec}s]` : '';
-                    const opts = Array.isArray(w.options) ? w.options : [];
-                    
-                    latestWrongQsSummary += `\n* Index ${qZero} (Câu ${w.qIndex} trên đề - dạng ${w.type || 'multiple_choice'})${timeTag}:\n`;
-                    if (w.context) latestWrongQsSummary += `  Ngữ liệu chung: "${w.context.replace(/\s+/g, ' ').trim()}"\n`;
-                    latestWrongQsSummary += `  Đề bài: "${qSnippet}"\n`;
-
-                    if (w.type === 'true_false' && w.subDetails && Array.isArray(w.subDetails)) {
-                        latestWrongQsSummary += `  Các mệnh đề Đúng/Sai (học sinh chọn vs đáp án lưu trong đề):\n`;
-                        w.subDetails.forEach(sd => {
-                            latestWrongQsSummary += `    - Ý (${sd.item}) "${sd.text}": Học sinh chọn [${sd.selected}] | Đáp án lưu trong đề [${sd.correct}] => ${sd.isCorrect ? 'KHỚP' : 'LỆCH'}\n`;
-                        });
-                    } else {
-                        if (opts.length > 0 && (w.type === 'multiple_choice' || w.type === 'multiple_response')) {
-                            latestWrongQsSummary += `  Các phương án:\n`;
-                            opts.forEach((o, i) => {
-                                const txt = /^[A-Ha-h][\.\)]\s/.test(o) ? o : `${labels[i] || i}. ${o}`;
-                                latestWrongQsSummary += `    ${txt.replace(/\s+/g, ' ').trim()}\n`;
-                            });
-                        } else if (opts.length > 0) {
-                            latestWrongQsSummary += `  Lựa chọn điền khuyết: ${JSON.stringify(opts)}\n`;
-                        }
-                        latestWrongQsSummary += `  Học sinh chọn/nhập: ${fmtAnsForAi(w.type, w.selected, opts)}\n`;
-                        latestWrongQsSummary += `  Đáp án lưu trong đề (correct_answer): ${fmtAnsForAi(w.type, w.correct, opts)}\n`;
-                    }
-                });
-            } else {
-                latestWrongQsSummary = `Đề thi gần nhất hoàn hảo: Không có câu nào làm sai.`;
-            }
-
-            // 4. Lấy Ma trận GDPT 2018 chuẩn
-            const matrix = SUBJECT_CURRICULUM_MATRIX[sCode] || {
-                name: subjectMap[sCode] || sCode.toUpperCase(),
-                topics: ["Kiến thức nền tảng và bài tập thực hành"],
-                notes: ""
-            };
-
-            const advisorPrompt = `Bạn là một Cố Vấn Học Tập & Chiến Thuật Thi Cử AI cấp cao, chuyên sâu về chương trình GDPT 2018 và Đề thi Đánh giá tư duy TSA Bách Khoa.
-Nhiệm vụ của bạn là phân tích toàn diện tiến trình luyện thi của học sinh đối với môn: ${matrix.name}.
-
-DANH MỤC CHUYÊN ĐỀ CHUẨN SGK MỚI (GDPT 2018):
-${matrix.topics.map((t, i) => `${i + 1}. ${t}`).join('\n')}
-${matrix.notes ? `\nLƯU Ý NGHIÊM NGẶT VỀ CHƯƠNG TRÌNH: ${matrix.notes}\n` : ''}
-
-DỮ LIỆU CÁC LẦN LÀM BÀI GẦN NHẤT:
-${attemptsSummary}
-
-${latestWrongQsSummary}
-
-YÊU CẦU ĐẦU RA:
-BẮT BUỘC TRẢ VỀ DUY NHẤT MỘT ĐỐI TƯỢNG JSON (KHÔNG KÈM BẤT KỲ VĂN BẢN NGOÀI NÀO KHÁC) GỒM ĐÚNG 4 TRƯỜNG:
-{
-  "subject_overview": "Tầng 1: Tổng hợp vĩ mô các chuyên đề GDPT 2018 bị hổng nhiều nhất môn này qua các bài thi.",
-  "exam_tactics": "Tầng 2 - Ô 1: Phân tích chiến thuật, nhịp độ giây/câu, cảnh báo câu làm vội (<20s), câu sa lầy (>3p).",
-  "exam_performance": "Tầng 2 - Ô 2: Đánh giá kiến thức đề này. Chia thành 2 mục rõ rệt: 'Phần làm tốt / Ổn định' (các dạng câu, chuyên đề học sinh giải quyết chắc chắn) và 'Phần cần cải thiện / Bị hổng' (các nội dung học sinh bị mất điểm, nhầm lẫn lý thuyết hay kỹ năng cần bổ sung).",
-  "question_breakdown": {
-    "0": "Phân tích chi tiết câu sai index 0: học sinh bị lừa ở điểm nào, gãy ở mệnh đề con nào (nếu là Đúng/Sai: chỉ rõ ý a, b, c hay d), hoặc nhầm lẫn đơn vị / công thức / làm tròn gì (nếu là Điền số)."
-  }
-}
-
-HƯỚNG DẪN CỤ THỂ CHO TỪNG TRƯỜNG:
-1. "subject_overview":
-   - Tối đa 4-5 gạch đầu dòng (* hoặc -).
-   - Chỉ ra các chuyên đề chuẩn SGK 2018 học sinh bị hổng kiến thức nhiều nhất môn này dựa trên các lần làm bài và định hướng ôn tập vĩ mô.
-   - Tuyệt đối KHÔNG liệt kê số thứ tự câu hỏi ở mục này để giữ giao diện tủ sách gọn gàng.
-2. "exam_tactics":
-   - Nhận xét nhịp độ và tốc độ làm bài trung bình so với chuẩn phòng thi (Toán ~1.8p/câu, Lý/Hóa ~1.25p/câu, TSA ~1.5p/câu).
-   - Chỉ rõ danh sách các câu lỗi ẩu (<20s) và cảnh báo tâm lý đọc lướt chủ quan.
-   - Chỉ rõ danh sách các câu bị bẫy sa lầy (>3p) và cảnh báo nguy cơ mất điểm dây chuyền.
-   - Đưa ra lời khuyên phân bổ áp lực phòng thi (nguyên tắc cắt lỗ 2 phút).
-3. "exam_performance":
-   - Đánh giá kiến thức chuyên sâu của riêng đề thi này, trình bày súc tích với 2 tiêu đề rõ rệt:
-     + "Phần làm tốt / Ổn định": Nêu cụ thể các dạng bài, chuyên đề, thao tác tính toán học sinh làm chủ tốt, đạt điểm tối đa hoặc xử lý nhanh gọn.
-     + "Phần cần cải thiện / Bị hổng": Nêu chính xác các mảng kiến thức, bẫy lý thuyết, kỹ năng đọc đồ thị/hình vẽ hoặc công thức học sinh bị gãy trong đề này và giải pháp khắc phục ngắn gọn.
-4. "question_breakdown":
-   - Khóa (key) là chuỗi string biểu diễn chỉ số index (0-based) của các câu sai trong danh sách câu sai của đề gần nhất ở trên (ví dụ: "0", "1", "4", "12"...).
-   - Nếu đề thi không có câu nào sai, trả về object rỗng: {}.
-   - Giá trị (value) là phân tích sư phạm sâu sắc:
-     + Trắc nghiệm 1 đáp án / Nhiều đáp án: Chỉ rõ học sinh bị bẫy ở giả thiết nào, nhầm lẫn công thức nào hoặc nhầm dấu / tính toán chỗ nào.
-     + Trắc nghiệm Đúng/Sai 4 ý: Chỉ đích danh ý con nào (a, b, c hay d) học sinh bị sai, sai do đâu (hiểu sai bản chất hiện tượng, biến đổi toán sai, hay ngộ nhận mệnh đề đảo).
-     + Điền số ngắn: Chỉ rõ sai số do làm tròn, sai đơn vị đo hay sai phương pháp lập phương trình.
-
-QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRONG "question_breakdown"):
-- BƯỚC 1 - TỰ GIẢI ĐỘC LẬP: Trước hết, hãy TỰ GIẢI câu hỏi từ đầu bằng tư duy khoa học / toán học của chính bạn, chỉ dựa trên đề bài, ngữ liệu và các phương án. CHƯA ĐƯỢC nhìn "Đáp án lưu trong đề" ở bước này, không được suy ngược từ đáp án đó.
-- BƯỚC 2 - ĐỐI CHIẾU: Sau khi có kết quả riêng, mới so sánh với "Đáp án lưu trong đề (correct_answer)".
-- BƯỚC 3 - XỬ LÝ:
-  + Nếu kết quả tự giải KHỚP đáp án trong đề: phân tích bình thường nguyên nhân học sinh sai.
-  + Nếu kết quả tự giải KHÁC đáp án trong đề: vẫn phân tích lỗi của học sinh, nhưng BẮT BUỘC mở đầu nhận xét bằng đúng cờ cảnh báo trung lập sau (thay X là kết quả AI tự tính, Y là đáp án đề đang chọn):
-    [Nghi vấn đáp án: AI tự tính ra X nhưng đề chọn Y, học sinh nên kiểm tra lại]
-  + TUYỆT ĐỐI KHÔNG tuyên bố đề sai, KHÔNG đề nghị hay tự ý sửa điểm. Điểm số luôn được tính 100% theo đáp án gốc trong cơ sở dữ liệu; cờ cảnh báo chỉ mang tính tham khảo để học sinh tự kiểm chứng lại.
-- Viết đầy đủ, không bỏ dở giữa chừng. Không sử dụng emoji. Nếu dùng ký hiệu LaTeX trong chuỗi JSON, phải escape dấu gạch chéo ngược thành \\\\ (ví dụ \\\\frac) để JSON hợp lệ.`;
-
-            const model = getGeminiModel();
-            const currentThinkingLevel = getGeminiThinkingLevel();
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-            const requestBody = {
-                contents: [{ parts: [{ text: advisorPrompt }] }],
-                generationConfig: {
-                    temperature: 0.3,
-                    // Token suy luận (thinking) cũng tính vào hạn mức này -> đặt dư để không bị cắt cụt (tối thiểu 1200)
-                    maxOutputTokens: 8192,
-                    responseMimeType: "application/json",
-                    thinkingConfig: {
-                        thinkingLevel: currentThinkingLevel
-                    }
-                }
-            };
-
-            isBackgroundAdvisorRunning = true;
-            setAiTaskState('advisor:' + sCode, 'loading');
-            try {
-                let response;
-                try {
-                    response = await callGeminiGenerateContent(apiUrl, requestBody);
-                } catch (apiErr) {
-                    if (requestBody.generationConfig && requestBody.generationConfig.responseMimeType) {
-                        delete requestBody.generationConfig.responseMimeType;
-                        response = await callGeminiGenerateContent(apiUrl, requestBody);
-                    } else {
-                        throw apiErr;
-                    }
-                }
-
-                const resData = await response.json();
-                const rawText = resData.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawText) throw new Error("Không nhận được nội dung phân tích từ Gemini AI.");
-
-                let parsed = null;
-                try {
-                    parsed = JSON.parse(rawText.trim());
-                } catch (e) {
-                    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-                    if (jsonMatch) {
-                        try {
-                            parsed = JSON.parse(jsonMatch[0]);
-                        } catch (e2) {
-                            console.warn("Lỗi parse JSON bằng Regex:", e2);
-                        }
-                    }
-                }
-
-                if (!parsed || typeof parsed !== 'object') {
-                    parsed = {
-                        subject_overview: rawText,
-                        exam_tactics: "Không phân tách được chiến thuật chi tiết từ phản hồi AI.",
-                        exam_performance: "",
-                        question_breakdown: {}
-                    };
-                }
-
-                const targetKey = targetExamId || (activeDetailKey && library[activeDetailKey] && library[activeDetailKey].subject && library[activeDetailKey].subject.toLowerCase() === sCode ? activeDetailKey : null) || (latestAtt && latestAtt.examId ? latestAtt.examId : null);
-
-                // --- TẦNG 1: LƯU VÀ HIỂN THỊ TỔNG QUAN CHUYÊN ĐỀ (TỦ SÁCH MÔN HỌC) ---
-                const advisorRecord = {
-                    subject: sCode,
-                    subjectName: matrix.name,
-                    updatedAt: Date.now(),
-                    updatedTimeStr: new Date().toLocaleString('vi-VN'),
-                    subject_overview: parsed.subject_overview || "",
-                    adviceText: parsed.subject_overview || "", // Giữ tương thích ngược
-                    analyzedAttemptsCount: recentAttempts.length,
-                    latestScore: latestAtt.score
-                };
-                cachedAiAdvisor[sCode] = advisorRecord;
-                setAiTaskState('advisor:' + sCode, 'done');
-
-                if (canWriteToCloud()) {
-                    try {
-                        await cloudDB.ref(`ai_advisor/${sCode}`).set(advisorRecord);
-                    } catch (e) {
-                        console.error("Lỗi lưu ai_advisor lên Firebase:", e);
-                    }
-                }
-
-                if (currentFilter === sCode) {
-                    renderAiAdvisorWidget(sCode);
-                }
-
-                // --- TẦNG 2 & 3: LƯU VÀO LỊCH SỬ ĐỀ THI TRONG LIBRARY VÀ FIREBASE ---
-                if (targetKey && library[targetKey] && library[targetKey].history && library[targetKey].history.length > 0) {
-                    library[targetKey].history[0].exam_tactics = parsed.exam_tactics || "";
-                    library[targetKey].history[0].exam_performance = parsed.exam_performance || "";
-                    library[targetKey].history[0].question_breakdown = parsed.question_breakdown || {};
-                    await saveToDB(targetKey, library[targetKey]);
-                }
-
-                if (canWriteToCloud()) {
-                    try {
-                        if (historyPushKey) {
-                            await cloudDB.ref(`exam_history/${sCode}/${historyPushKey}`).update({
-                                exam_tactics: parsed.exam_tactics || "",
-                                exam_performance: parsed.exam_performance || "",
-                                question_breakdown: parsed.question_breakdown || {}
-                            });
-                        } else if (targetKey) {
-                            const snap = await cloudDB.ref(`exam_history/${sCode}`).orderByChild('examId').equalTo(targetKey).limitToLast(1).once('value');
-                            if (snap.exists()) {
-                                snap.forEach(child => {
-                                    child.ref.update({
-                                        exam_tactics: parsed.exam_tactics || "",
-                                        exam_performance: parsed.exam_performance || "",
-                                        question_breakdown: parsed.question_breakdown || {}
-                                    });
-                                });
-                            }
-                        }
-                    } catch (e) {
-                        console.error("Lỗi cập nhật exam_history với AI breakdown & performance:", e);
-                    }
-                }
-
-                // Cập nhật phiên làm bài hiện tại (nếu đang ở màn hình chấm thi hoặc xem lại)
-                if (currentSession && currentSession.isSubmitted) {
-                    currentSession.questionBreakdown = parsed.question_breakdown || {};
-                    currentSession.examTactics = parsed.exam_tactics || "";
-                    currentSession.examPerformance = parsed.exam_performance || "";
-                    saveActiveExamSession();
-                    const quizView = document.getElementById('quiz-view');
-                    if (quizView && quizView.style.display !== 'none') {
-                        renderQuestion();
-                    }
-                }
-
-                // Cập nhật màn hình chi tiết đề thi nếu đang mở đề này
-                const detailPanel = document.getElementById('detail-view-panel');
-                if (detailPanel && detailPanel.style.display !== 'none' && activeDetailKey === targetKey) {
-                    renderDetailExamTacticsWidget(targetKey, window._currentDetailExpandedState);
-                }
-            } finally {
-                isBackgroundAdvisorRunning = false;
-                if (getAiTaskState('advisor:' + sCode) === 'loading') {
-                    // Lỗi giữa chừng: gỡ trạng thái chờ và làm mới các khung đang hiển thị (nếu còn tồn tại)
-                    setAiTaskState('advisor:' + sCode, 'error');
-                    try {
-                        if (currentFilter === sCode && document.getElementById('ai-advisor-container')) renderAiAdvisorWidget(sCode);
-                        const qv = document.getElementById('quiz-view');
-                        if (currentSession && currentSession.isSubmitted && qv && qv.style.display !== 'none' && document.getElementById('question-render-area')) renderQuestion();
-                    } catch (uiErr) { console.warn('Advisor UI refresh skipped:', uiErr); }
-                }
-            }
         }
 
         function filterSubject(sub) {
@@ -7441,7 +5728,6 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
             document.getElementById('grid-container').style.display = 'block';
             document.getElementById('detail-view-panel').style.display = 'none';
 
-            renderAiAdvisorWidget(sub);
             updateAdminGuestToggleUI(sub);
             renderDashboardGrid();
         }
@@ -7767,8 +6053,7 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 intervalTotal: null,
                 isSubmitted: false,
                 scoreCard: {},
-                questionTimeSpent: { ...(draft.questionTimeSpent || {}) },
-                hintsOpened: { ...(draft.hintsOpened || {}) }
+                questionTimeSpent: { ...(draft.questionTimeSpent || {}) }
             };
             saveActiveExamSession();
 
@@ -7804,8 +6089,7 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 intervalTotal: null,
                 isSubmitted: false,
                 scoreCard: {},
-                questionTimeSpent: {},
-                hintsOpened: {}
+                questionTimeSpent: {}
             };
             saveActiveExamSession();
 
@@ -8020,12 +6304,6 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
 
             // Hiển thị banner bản nháp nếu đề này đang có bài làm dở
             renderDetailDraftBanner(key);
-
-            // TẦNG 2: Hiển thị Báo cáo chiến thuật & Đánh giá năng lực với cơ chế đóng/mở thông minh
-            const expandTier2 = (window.justFinishedExam === true);
-            window.justFinishedExam = false;
-            window._currentDetailExpandedState = expandTier2;
-            renderDetailExamTacticsWidget(key, expandTier2);
 
             const hContainer = document.getElementById('detail-history-list');
             hContainer.innerHTML = '';
@@ -8465,8 +6743,7 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 intervalTotal: null, 
                 isSubmitted: false, 
                 scoreCard: {},
-                questionTimeSpent: {},
-                hintsOpened: {}
+                questionTimeSpent: {}
             };
             saveActiveExamSession();
             
@@ -8644,8 +6921,7 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 intervalTotal: null,
                 isSubmitted: false,
                 scoreCard: {},
-                questionTimeSpent: resumed ? { ...(resumed.questionTimeSpent || {}) } : {},
-                hintsOpened: {}
+                questionTimeSpent: resumed ? { ...(resumed.questionTimeSpent || {}) } : {}
             };
             saveActiveExamSession();
             launchQuizView('tsa');
@@ -8829,9 +7105,7 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 isSubmitted: true,
                 score: scoreStr,
                 scoreCard: pr.scoreCard || {},
-                questionTimeSpent: pr.timeSpent || {},
-                questionBreakdown: {},
-                hintsOpened: {}
+                questionTimeSpent: pr.timeSpent || {}
             };
             saveActiveExamSession();
             launchQuizView('tsa');
@@ -8906,6 +7180,7 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
         }
 
         function launchQuizView(subCode) {
+            openedExplanations = {};
             document.querySelector('header').classList.add('zen-quiz-mode');
             hideTsaExtraViews();
             document.getElementById('home-view').style.display = 'none';
@@ -8977,11 +7252,7 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 isSubmitted: true, 
                 score: h.score,
                 scoreCard: h.scoreCard || {},
-                questionTimeSpent: h.timeSpent || {},
-                questionBreakdown: h.question_breakdown || {},
-                examTactics: h.exam_tactics || "",
-                examPerformance: h.exam_performance || "",
-                hintsOpened: {}
+                questionTimeSpent: h.timeSpent || {}
             };
             saveActiveExamSession();
             
@@ -9234,9 +7505,6 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 if (currentSession.bookmarks[idx]) box.classList.add('bookmarked');
                 box.onclick = () => {
                     jumpToQuestion(idx);
-                    if (!navDockCollapsed) {
-                        toggleNavDock(true);
-                    }
                 };
                 return box;
             };
@@ -9267,6 +7535,70 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
         }
 
         let lastRenderedClusterKey = null;
+        let openedExplanations = {};
+
+        function hasQuestionExplanation(q) {
+            if (!q || typeof q !== 'object') return false;
+            const text = (q.explanation !== null && q.explanation !== undefined) ? String(q.explanation).trim() : '';
+            const img = (q.explanationImage || q.explanation_image || '').toString().trim();
+            return text !== '' || img !== '';
+        }
+
+        function renderExplanationBodyHtml(q) {
+            if (!q) return '';
+            const rawText = (q.explanation !== null && q.explanation !== undefined) ? String(q.explanation) : '';
+            const imgTokens = [];
+            const tokenized = rawText.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (match, alt, src) => {
+                const cleanSrc = (src || '').trim();
+                const isSafeSrc = /^(https?:\/\/|data:image\/|\/|\.\.?\/)/i.test(cleanSrc) || /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(cleanSrc);
+                if (!isSafeSrc) return match;
+                const token = `___EXP_IMG_${imgTokens.length}___`;
+                imgTokens.push({
+                    token,
+                    html: `<img src="${escapeHtml(cleanSrc)}" alt="${escapeHtml(alt || 'Hình minh họa lời giải')}" onclick="openImageLightbox(this.src)" title="Bấm để phóng to hình ảnh">`
+                });
+                return token;
+            });
+            let html = rawText.trim() !== '' ? renderContentWithMarkdown(tokenized) : '';
+            imgTokens.forEach(item => {
+                html = html.replace(item.token, item.html);
+            });
+            const extraImg = (q.explanationImage || q.explanation_image || '').toString().trim();
+            if (extraImg) {
+                html += `<img src="${escapeHtml(extraImg)}" alt="Hình minh họa lời giải" onclick="openImageLightbox(this.src)" title="Bấm để phóng to hình ảnh">`;
+            }
+            return html;
+        }
+
+        function toggleExplanation(idx) {
+            if (!currentSession || !currentSession.questions || !currentSession.questions[idx]) return;
+            const q = currentSession.questions[idx];
+            const btn = document.getElementById(`btn-toggle-exp-${idx}`);
+            const box = document.getElementById(`explanation-body-${idx}`);
+            const contentEl = document.getElementById(`explanation-content-${idx}`);
+            if (!btn || !box || !contentEl) return;
+
+            const willOpen = !openedExplanations[idx];
+            openedExplanations[idx] = willOpen;
+
+            btn.classList.toggle('is-open', willOpen);
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            const lbl = btn.querySelector('.exp-toggle-label');
+            if (lbl) lbl.textContent = willOpen ? 'Ẩn lời giải ▴' : 'Xem lời giải ▾';
+
+            if (willOpen) {
+                box.style.display = 'block';
+                if (contentEl.getAttribute('data-rendered') !== '1') {
+                    contentEl.innerHTML = renderExplanationBodyHtml(q);
+                    contentEl.setAttribute('data-rendered', '1');
+                    if (window.MathJax && window.MathJax.typesetPromise) {
+                        window.MathJax.typesetPromise([contentEl]).catch(err => console.warn('MathJax explanation error:', err));
+                    }
+                }
+            } else {
+                box.style.display = 'none';
+            }
+        }
 
         function getClusterRange(questions, idx) {
             const list = Array.isArray(questions) ? questions : [];
@@ -9308,14 +7640,6 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
             }
             
             const isLockedReview = !!currentSession.isSubmitted;
-            const cacheKey = getSocraticHintKey(q, idx);
-            const hasCachedHint = !isLockedReview && !!getCachedSocraticHint(cacheKey);
-
-            const hintTooltip = hasCachedHint ? 'Xem gợi ý tư duy (đã lưu)' : 'Gợi ý tư duy (Socratic)';
-            const hintButtonHtml = isLockedReview ? '' : `
-                    <button type="button" class="btn-socratic-hint q-action-icon-btn ${hasCachedHint ? 'has-cached' : ''}" id="btn-hint-${idx}" onclick="toggleSocraticHint(${idx})" title="${hintTooltip}" aria-label="${hintTooltip}">
-                        <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg>
-                    </button>`;
 
             const isBm = !!(currentSession.bookmarks && currentSession.bookmarks[idx]);
             const bmTooltip = isLockedReview ? 'Không thể đánh dấu khi đã nộp bài' : (isBm ? 'Bỏ đánh dấu câu này' : 'Đánh dấu câu này');
@@ -9329,8 +7653,6 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                         <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                     </button>` : '';
 
-            const isHintOpen = !isLockedReview && !!(currentSession.hintsOpened && currentSession.hintsOpened[idx]);
-
             let html = `
             <div class="q-number">
                 <div class="q-number-left">
@@ -9339,16 +7661,11 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 </div>
                 <div class="q-number-actions">
                     ${bmButtonHtml}
-                    ${hintButtonHtml}
                     ${editButtonHtml}
                 </div>
             </div>`;
 
             if (q.image) html += `<img src="${q.image}" class="q-image" style="display:block;" onclick="openImageLightbox(this.src)" title="Bấm để phóng to hình ảnh">`;
-
-            if (!isLockedReview) {
-                html += `<div id="socratic-hint-container-${idx}" class="socratic-hint-wrapper" style="display: ${isHintOpen ? 'block' : 'none'};"></div>`;
-            }
 
             let formattedText = renderFormattedContent(q.text);
 
@@ -9468,76 +7785,22 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
                 html += `<div class="short-ans-wrapper"><input type="text" ${disabledStr} class="short-ans-input" placeholder="Nhập đáp án..." value="${currentSession.answers[idx] || ''}" oninput="updateSA(this.value, ${idx})" autocomplete="off"></div>`;
             }
 
-            if (currentSession.isSubmitted && q.explanation && q.explanation.trim() !== '') {
+            if (currentSession.isSubmitted && hasQuestionExplanation(q)) {
+                const isExpOpen = !!openedExplanations[idx];
                 html += `
-                <div class="exam-explanation-box" style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 8px; padding: 12px 16px; margin: 16px 0; font-size: 14px; line-height: 1.6; color: #1e293b;">
-                    <div style="font-weight: 700; color: #1d4ed8; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-                        <svg class="icon-svg icon-sm" viewBox="0 0 24 24" style="stroke: #1d4ed8;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                        <span>Lời giải / Hướng dẫn giải chi tiết:</span>
+                <div class="exam-explanation-accordion" id="explanation-accordion-${idx}">
+                    <button type="button" class="btn-toggle-explanation ${isExpOpen ? 'is-open' : ''}" id="btn-toggle-exp-${idx}" onclick="toggleExplanation(${idx})" aria-expanded="${isExpOpen ? 'true' : 'false'}" aria-controls="explanation-body-${idx}">
+                        <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        <span class="exp-toggle-label">${isExpOpen ? 'Ẩn lời giải ▴' : 'Xem lời giải ▾'}</span>
+                    </button>
+                    <div class="exam-explanation-box" id="explanation-body-${idx}" style="display: ${isExpOpen ? 'block' : 'none'};">
+                        <div class="exam-explanation-header">
+                            <svg class="icon-svg icon-sm" viewBox="0 0 24 24" style="stroke: #1d4ed8;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span>Lời giải / Hướng dẫn giải chi tiết:</span>
+                        </div>
+                        <div class="exam-explanation-content" id="explanation-content-${idx}" data-rendered="${isExpOpen ? '1' : '0'}">${isExpOpen ? renderExplanationBodyHtml(q) : ''}</div>
                     </div>
-                    <div class="exam-explanation-content">${renderContentWithMarkdown(q.explanation)}</div>
                 </div>`;
-            }
-
-            if (currentSession.isSubmitted) {
-                const isRight = currentSession.scoreCard && currentSession.scoreCard[idx];
-                if (!isRight) {
-                    const qDiag = getQuestionAiDiagnosis(currentSession.questionBreakdown, idx);
-                    if (qDiag) {
-                        html += `
-                        <div class="ai-diagnostics-card">
-                            <div class="ai-diagnostics-header">
-                                <div class="ai-diagnostics-title">
-                                    <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg>
-                                    <span>Giải Phẫu Chi Tiết Lỗi Sai (AI Diagnostics)</span>
-                                </div>
-                                <span class="ai-diagnostics-badge">Chẩn đoán tự động</span>
-                            </div>
-                            <div class="ai-diagnostics-body">
-                                ${formatAiDiagnosisHtml(qDiag)}
-                            </div>
-                        </div>`;
-                    } else if (isBackgroundAdvisorRunning) {
-                        html += `
-                        <div class="ai-diagnostics-card loading">
-                            <div class="ai-diagnostics-header">
-                                <div class="ai-diagnostics-title">
-                                    <span class="ai-spinner" style="display:inline-block; width:14px; height:14px; border-width:2px; vertical-align:middle; margin-right:6px;"></span>
-                                    <span>Cố vấn AI đang phân tích mổ xẻ nguyên nhân sai ở câu này...</span>
-                                </div>
-                                <span class="ai-diagnostics-badge" style="background:#ede9fe; color:#6b21a8;">Đang chạy ngầm</span>
-                            </div>
-                        </div>`;
-                    }
-                }
-
-                const solKey = `sol_${currentSession.subjectKey || 'exam'}_${idx}`;
-                let cachedSol = detailedSolutionMemCache[solKey] || null;
-                if (!cachedSol && !window.isGuestMode) {
-                    try { cachedSol = sessionStorage.getItem(solKey); } catch(e) {}
-                }
-                const hasCachedSol = !!cachedSol;
-                const isSolOpen = !!(currentSession.solutionsOpened && currentSession.solutionsOpened[idx]);
-
-                if (!isRight) {
-                    html += `
-                    <div style="margin-top: 14px;">
-                        <button class="btn-ai-solve wrong-solve" id="btn-ai-solve-${idx}" onclick="fetchDetailedSolution(${idx})" title="Xem AI phân tích và giải tường tận toàn diện câu này">
-                            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                            <span>Xem AI Giải Toàn Diện Câu Này ${hasCachedSol ? '✓' : ''}</span>
-                        </button>
-                        <div id="detailed-solution-container-${idx}" class="detailed-solution-wrapper" style="display: ${isSolOpen && (hasCachedSol || getAiTaskState('sol:' + solKey) === 'loading') ? 'block' : 'none'};"></div>
-                    </div>`;
-                } else {
-                    html += `
-                    <div style="margin-top: 14px;">
-                        <button class="btn-ai-solve correct-solve" id="btn-ai-solve-${idx}" onclick="fetchDetailedSolution(${idx})" title="Xem giải thích chi tiết phương pháp làm chuẩn">
-                            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg>
-                            <span>AI Giải Thích Chi Tiết ${hasCachedSol ? '✓' : ''}</span>
-                        </button>
-                        <div id="detailed-solution-container-${idx}" class="detailed-solution-wrapper" style="display: ${isSolOpen && (hasCachedSol || getAiTaskState('sol:' + solKey) === 'loading') ? 'block' : 'none'};"></div>
-                    </div>`;
-                }
             }
             return html;
         }
@@ -9586,28 +7849,6 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
             } else {
                 area.innerHTML = renderSingleQuestionHtml(q, idx, false);
             }
-
-            // Khôi phục khung gợi ý / lời giải chi tiết cho tất cả câu đang hiển thị
-            range.indices.forEach(qIdx => {
-                const subQ = currentSession.questions[qIdx];
-                if (!subQ) return;
-                if (!currentSession.isSubmitted) {
-                    const cKey = getSocraticHintKey(subQ, qIdx);
-                    const hasCached = !!getCachedSocraticHint(cKey);
-                    const isOpen = !!(currentSession.hintsOpened && currentSession.hintsOpened[qIdx]);
-                    if (isOpen && hasCached) renderSocraticHintHtml(qIdx, getCachedSocraticHint(cKey));
-                    else if (isOpen && getAiTaskState('hint:' + cKey) === 'loading') renderSocraticHintLoading(qIdx);
-                } else {
-                    const solKey = `sol_${currentSession.subjectKey || 'exam'}_${qIdx}`;
-                    let cachedSol = detailedSolutionMemCache[solKey] || null;
-                    if (!cachedSol && !window.isGuestMode) {
-                        try { cachedSol = sessionStorage.getItem(solKey); } catch(e) {}
-                    }
-                    const isSolOpen = !!(currentSession.solutionsOpened && currentSession.solutionsOpened[qIdx]);
-                    if (isSolOpen && cachedSol) renderDetailedSolutionHtml(qIdx, cachedSol);
-                    else if (isSolOpen && getAiTaskState('sol:' + solKey) === 'loading') renderDetailedSolutionLoading(qIdx);
-                }
-            });
 
             if (currentSession.isSubmitted) {
                 area.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
@@ -9661,6 +7902,11 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
 
         function isMobileViewport() {
             return window.innerWidth <= 768;
+        }
+
+        function isNavPanelOverlay() {
+            const qv = document.getElementById('quiz-view');
+            return isMobileViewport() || !!(qv && qv.classList.contains('context-mode'));
         }
 
         function applyNavDock() {
@@ -9816,421 +8062,6 @@ QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC ÁP DỤNG CHO TỪNG CÂU TRO
             }
         }
 
-        // --- TÍNH NĂNG GỢI Ý TƯ DUY SOCRATIC ---
-        async function toggleSocraticHint(idx) {
-            const q = currentSession.questions[idx];
-            if (!q) return;
-
-            currentSession.hintsOpened = currentSession.hintsOpened || {};
-            const container = document.getElementById(`socratic-hint-container-${idx}`);
-            if (!container) return;
-
-            const cacheKey = getSocraticHintKey(q, idx);
-
-            // Nếu đang mở và có nội dung -> Thu gọn
-            if (container.style.display !== 'none' && container.innerHTML.trim() !== '') {
-                container.style.display = 'none';
-                currentSession.hintsOpened[idx] = false;
-                return;
-            }
-
-            // Mở khung gợi ý
-            container.style.display = 'block';
-            currentSession.hintsOpened[idx] = true;
-
-            // Kiểm tra cache (sessionStorage / RAM)
-            const cached = getCachedSocraticHint(cacheKey);
-            if (cached) {
-                renderSocraticHintHtml(idx, cached);
-                return;
-            }
-
-            // Nếu chưa có trong cache -> Gọi Gemini API
-            const apiKey = getGeminiApiKey();
-            if (!apiKey) {
-                await showCustomAlert({ title: "Chưa có Gemini API Key", message: "Vui lòng cài đặt Gemini API Key để nhận Gợi ý tư duy Socratic!", subCode: currentSession.subject });
-                openApiKeyModal();
-                container.style.display = 'none';
-                currentSession.hintsOpened[idx] = false;
-                return;
-            }
-
-            const hintTaskId = 'hint:' + cacheKey;
-            // Đang phân tích ngầm (đã bấm trước đó rồi chuyển câu / quay lại) -> chỉ dựng lại khung chờ
-            if (getAiTaskState(hintTaskId) === 'loading') {
-                renderSocraticHintLoading(idx);
-                return;
-            }
-
-            setAiTaskState(hintTaskId, 'loading');
-            renderSocraticHintLoading(idx);
-
-            try {
-                const hintText = await fetchSocraticHintFromGemini(q);
-                // Bước 1: lưu vào cache/storage trước
-                setCachedSocraticHint(cacheKey, hintText);
-                setAiTaskState(hintTaskId, 'done');
-                // Bước 2: chỉ vẽ ra giao diện nếu câu hỏi đó vẫn đang hiển thị
-                if (isSocraticHintContextCurrent(cacheKey, idx)) {
-                    renderSocraticHintHtml(idx, hintText);
-                    const btn = document.getElementById(`btn-hint-${idx}`);
-                    if (btn) {
-                        btn.classList.add('has-cached');
-                        btn.title = 'Xem gợi ý tư duy (đã lưu)';
-                        btn.setAttribute('aria-label', 'Xem gợi ý tư duy (đã lưu)');
-                    }
-                }
-            } catch (err) {
-                console.error("Socratic hint error:", err);
-                setAiTaskState(hintTaskId, 'error');
-                if (isSocraticHintContextCurrent(cacheKey, idx)) renderSocraticHintError(idx, err.message);
-            }
-        }
-
-        function retrySocraticHint(idx) {
-            const container = document.getElementById(`socratic-hint-container-${idx}`);
-            if (container) container.innerHTML = '';
-            toggleSocraticHint(idx);
-        }
-
-        function closeSocraticHint(idx) {
-            const container = document.getElementById(`socratic-hint-container-${idx}`);
-            if (container) container.style.display = 'none';
-            if (currentSession.hintsOpened) currentSession.hintsOpened[idx] = false;
-        }
-
-        function renderSocraticHintHtml(idx, hintText) {
-            const container = document.getElementById(`socratic-hint-container-${idx}`);
-            if (!container) return;
-            container.innerHTML = `
-                <div class="socratic-hint-box">
-                    <div class="socratic-hint-header">
-                        <div class="socratic-hint-title">
-                            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg>
-                            <span>Gợi Mở Tư Duy Socratic</span>
-                            <span class="socratic-hint-badge">Định hướng</span>
-                        </div>
-                        <button class="socratic-close-btn" onclick="closeSocraticHint(${idx})" title="Thu gọn">✕</button>
-                    </div>
-                    <div class="socratic-hint-body" id="socratic-body-${idx}">
-                        ${formatAiMarkdown(hintText)}
-                    </div>
-                </div>
-            `;
-            const bodyEl = document.getElementById(`socratic-body-${idx}`);
-            if (bodyEl && window.MathJax) {
-                MathJax.typesetPromise([bodyEl]).catch(e => console.log('MathJax hint error:', e));
-            }
-        }
-
-        function renderSocraticHintLoading(idx) {
-            const container = document.getElementById(`socratic-hint-container-${idx}`);
-            if (!container) return;
-            container.innerHTML = `
-                <div class="socratic-hint-box loading">
-                    <div class="socratic-hint-header">
-                        <div class="socratic-hint-title">
-                            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg>
-                            <span>Gợi Mở Tư Duy Socratic</span>
-                        </div>
-                        <button class="socratic-close-btn" onclick="closeSocraticHint(${idx})" title="Đóng">✕</button>
-                    </div>
-                    <div class="socratic-hint-body" style="display:flex; align-items:center; gap:8px; color:#475569;">
-                        <span class="socratic-spinner"></span>
-                        <span>Đang phân tích ngầm... Gia sư Socratic đang định hướng tư duy cho câu này.</span>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderSocraticHintError(idx, errorMsg) {
-            const container = document.getElementById(`socratic-hint-container-${idx}`);
-            if (!container) return;
-            container.innerHTML = `
-                <div class="socratic-hint-box error">
-                    <div class="socratic-hint-header">
-                        <div class="socratic-hint-title" style="color:#b91c1c;">
-                            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                            <span>Không thể lấy gợi ý</span>
-                        </div>
-                        <button class="socratic-close-btn" onclick="closeSocraticHint(${idx})" title="Đóng">✕</button>
-                    </div>
-                    <div class="socratic-hint-body" style="color:#991b1b;">
-                        <div style="margin-bottom:8px;">${errorMsg}</div>
-                        <button onclick="retrySocraticHint(${idx})" class="btn-socratic-hint" style="font-size:12px; padding:4px 8px;">
-                            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                            <span>Thử lại</span>
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
-
-        async function fetchSocraticHintFromGemini(q) {
-            const apiKey = getGeminiApiKey();
-            const model = getGeminiModel();
-            const currentThinkingLevel = getGeminiThinkingLevel();
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-            const systemPrompt = `Bạn là gia sư Socratic định hướng tư duy. Hãy đưa ra DUY NHẤT 1-2 câu gợi mở mấu chốt (công thức cần dùng, điều kiện biên hoặc hướng suy luận logic). TUYỆT ĐỐI KHÔNG giải bài, KHÔNG đưa ra đáp án cuối cùng hay loại trừ phương án giúp học sinh. Mục tiêu là kích thích học sinh tự nghĩ ra bước tiếp theo.`;
-
-            const typeLabels = { 'multiple_choice': 'Trắc nghiệm 1 đáp án', 'true_false': 'Đúng/Sai', 'short_answer': 'Điền đáp án ngắn', 'multiple_response': 'Chọn nhiều đáp án', 'fill_in_the_blanks': 'Điền khuyết' };
-
-            let contextStr = (q.context && q.context.trim() !== '') ? `Ngữ liệu đọc hiểu:\n${q.context}\n\n` : '';
-            let optionsStr = '';
-            if (q.type === 'multiple_choice' && Array.isArray(q.options)) {
-                optionsStr = '\nPhương án lựa chọn:\n' + q.options.map((opt, oIdx) => `${labels[oIdx] || oIdx}. ${opt}`).join('\n');
-            } else if (q.type === 'true_false' && Array.isArray(q.options)) {
-                optionsStr = '\nCác mệnh đề:\n' + q.options.map((opt, oIdx) => `${String.fromCharCode(97 + oIdx)}) ${opt}`).join('\n');
-            } else if (Array.isArray(q.options) && q.options.length > 0) {
-                optionsStr = '\nLựa chọn:\n' + q.options.join('\n');
-            }
-
-            const userPrompt = `${systemPrompt}\n\nĐỀ BÀI CÂU HỎI (${typeLabels[q.type] || 'Trắc nghiệm'}):\n${contextStr}${q.text}${optionsStr}`;
-
-            const requestBody = {
-                contents: [{ parts: [{ text: userPrompt }] }],
-                generationConfig: {
-                    temperature: 0.3,
-                    maxOutputTokens: 1000,
-                    thinkingConfig: {
-                        thinkingLevel: currentThinkingLevel
-                    }
-                }
-            };
-
-            const res = await callGeminiGenerateContent(apiUrl, requestBody);
-            const resData = await res.json();
-            const hint = resData.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!hint) throw new Error("AI không trả về gợi ý nào.");
-            return hint.trim();
-        }
-
-        // --- TÍNH NĂNG AI GIẢI CHI TIẾT THEO YÊU CẦU (ON-DEMAND DETAILED SOLUTION) ---
-        function renderDetailedSolutionLoading(idx) {
-            const container = document.getElementById(`detailed-solution-container-${idx}`);
-            if (!container) return;
-            container.style.display = 'block';
-            const model = getGeminiModel();
-            container.innerHTML = `
-                <div class="detailed-solution-card loading">
-                    <div class="detailed-solution-header">
-                        <div class="detailed-solution-title">
-                            <span class="ai-spinner" style="display:inline-block; width:15px; height:15px; border-width:2px; vertical-align:middle; margin-right:6px;"></span>
-                            <span>Đang phân tích ngầm... Gemini AI đang giải chi tiết toàn diện câu hỏi này</span>
-                        </div>
-                    </div>
-                    <div style="font-size: 13px; color: #6d28d9; padding: 10px 0;">
-                        Đang đối chiếu dữ kiện, giải từng bước và thiết lập mẹo phản xạ (Mô hình: ${model}). Bạn có thể chuyển câu khác, kết quả sẽ được lưu lại.
-                    </div>
-                </div>`;
-        }
-
-        async function fetchDetailedSolution(idx, forceRegen = false) {
-            const q = currentSession.questions[idx];
-            if (!q) return;
-
-            currentSession.solutionsOpened = currentSession.solutionsOpened || {};
-            currentSession.solutionsOpened[idx] = true;
-
-            const container = document.getElementById(`detailed-solution-container-${idx}`);
-            if (!container) return;
-            container.style.display = 'block';
-
-            const solKey = `sol_${currentSession.subjectKey || 'exam'}_${idx}`;
-            const solTaskId = 'sol:' + solKey;
-
-            // Đang chạy ngầm -> chỉ dựng lại khung chờ, không gọi AI lần nữa
-            if (getAiTaskState(solTaskId) === 'loading') {
-                renderDetailedSolutionLoading(idx);
-                return;
-            }
-
-            // "Giải lại": làm trống ngay khung kết quả cũ + xóa cache cũ
-            if (forceRegen) {
-                delete detailedSolutionMemCache[solKey];
-                if (!window.isGuestMode) {
-                    try { sessionStorage.removeItem(solKey); } catch (e) {}
-                }
-                container.innerHTML = '';
-            }
-
-            let cachedSol = detailedSolutionMemCache[solKey] || null;
-            if (!cachedSol && !window.isGuestMode) {
-                try { cachedSol = sessionStorage.getItem(solKey); } catch (e) {}
-            }
-
-            // 1. Đã có trong cache -> hiển thị ngay lập tức, không chạy lại AI
-            if (cachedSol && !forceRegen) {
-                renderDetailedSolutionHtml(idx, cachedSol);
-                return;
-            }
-
-            // 2. Kiểm tra API Key
-            const apiKey = getGeminiApiKey();
-            if (!apiKey) {
-                await showCustomAlert({ title: "Chưa có Gemini API Key", message: "Vui lòng cài đặt Gemini API Key để sử dụng tính năng AI Giải Chi Tiết!", subCode: currentSession.subject });
-                openApiKeyModal();
-                container.style.display = 'none';
-                currentSession.solutionsOpened[idx] = false;
-                return;
-            }
-
-            // 3. Bật trạng thái chờ + khung loading
-            setAiTaskState(solTaskId, 'loading');
-            renderDetailedSolutionLoading(idx);
-
-            try {
-                const solutionText = await callGeminiForDetailedSolution(q, idx);
-                // Bước 1: lưu vào cache/storage trước
-                detailedSolutionMemCache[solKey] = solutionText;
-                if (!window.isGuestMode) {
-                    try { sessionStorage.setItem(solKey, solutionText); } catch (e) {}
-                }
-                setAiTaskState(solTaskId, 'done');
-
-                // Bước 2: chỉ vẽ ra giao diện nếu khung của câu này vẫn đang hiển thị
-                if (isSolutionContextCurrent(solKey, idx)) {
-                    renderDetailedSolutionHtml(idx, solutionText);
-                    const btn = document.getElementById(`btn-ai-solve-${idx}`);
-                    if (btn && !btn.innerText.includes('✓')) {
-                        btn.innerHTML += ' ✓';
-                    }
-                }
-            } catch (err) {
-                console.error("Lỗi AI giải chi tiết:", err);
-                setAiTaskState(solTaskId, 'error');
-                if (isSolutionContextCurrent(solKey, idx)) {
-                    const errContainer = document.getElementById(`detailed-solution-container-${idx}`);
-                    if (errContainer) {
-                        errContainer.innerHTML = `
-                    <div class="detailed-solution-card" style="border-color:#fca5a5; background:#fef2f2;">
-                        <div class="detailed-solution-header">
-                            <span style="font-weight:bold; color:#b91c1c; display:inline-flex; align-items:center; gap:6px;"><svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Không thể tạo lời giải chi tiết</span>
-                            <button class="btn-ai-resolute" onclick="fetchDetailedSolution(${idx}, true)">Thử lại</button>
-                        </div>
-                        <div style="font-size:13px; color:#991b1b; padding-top:6px;">
-                            ${escapeHtml(err.message || 'Lỗi không xác định khi gọi Gemini API.')}
-                        </div>
-                    </div>`;
-                    }
-                }
-            }
-        }
-
-        async function callGeminiForDetailedSolution(q, idx) {
-            const apiKey = getGeminiApiKey();
-            const model = getGeminiModel();
-            const thinkingLevel = getGeminiThinkingLevel();
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-            let optsStr = "";
-            if (Array.isArray(q.options) && q.options.length > 0) {
-                if (q.type === 'true_false') {
-                    optsStr = q.options.map((o, i) => `${String.fromCharCode(97 + i)}) ${o}`).join('\n');
-                } else {
-                    optsStr = q.options.map((o, i) => `${labels[i] || i}. ${o}`).join('\n');
-                }
-            }
-
-            const formatAns = (val) => {
-                if (val === undefined || val === null || val === '') return 'Bỏ trống';
-                if (typeof val === 'object') return JSON.stringify(val);
-                const i = parseInt(val);
-                return (!isNaN(i) && labels[i]) ? `${labels[i]} (${val})` : String(val);
-            };
-
-            const userChoiceStr = formatAns(currentSession.answers ? currentSession.answers[idx] : null);
-            const rightAnsStr = formatCorrectAnswerDisplay(q);
-
-            const promptText = `Bạn là một chuyên gia khảo thí, giáo viên luyện thi THPT Quốc Gia và TSA Bách Khoa hàng đầu.
-Nhiệm vụ của bạn là giải chi tiết toàn diện câu hỏi sau đây cho học sinh.
-
-THÔNG TIN CÂU HỎI:
-- Môn thi: ${currentSession.subject || 'Tổng hợp'}
-- Dạng câu: ${q.type || 'multiple_choice'}
-${q.context ? `- Ngữ liệu / Đoạn văn chung:\n"""\n${q.context}\n"""\n` : ''}
-- Đề bài:
-"""
-${q.text}
-"""
-${optsStr ? `- Các phương án / mệnh đề:\n${optsStr}\n` : ''}
-- Học sinh đã chọn: ${userChoiceStr}
-- Đáp án lưu trong đề thi (correct_answer): ${rightAnsStr}
-
-QUY TRÌNH DOUBLE-CHECK TRUNG LẬP (BẮT BUỘC):
-1. TỰ GIẢI ĐỘC LẬP: Trước hết, hãy TỰ GIẢI câu hỏi từ đầu bằng tư duy của bạn, chỉ dựa trên đề bài và ngữ liệu. Không được suy ngược từ đáp án lưu trong đề.
-2. ĐỐI CHIẾU: Sau khi có kết quả riêng, mới so sánh với "Đáp án lưu trong đề".
-3. XỬ LÝ:
-   - Nếu kết quả tự giải KHỚP đáp án trong đề: Trình bày lời giải bình thường.
-   - Nếu kết quả tự giải KHÁC đáp án trong đề: BẮT BUỘC mở đầu bằng đúng cờ cảnh báo trung lập sau (thay X là kết quả AI tự tính, Y là đáp án đề đang chọn):
-     [Nghi vấn đáp án: AI tự tính ra X nhưng đề chọn Y, học sinh nên kiểm tra lại]
-
-CẤU TRÚC LỜI GIẢI GỒM ĐÚNG 3 PHẦN SƯ PHẠM RÕ RÀNG:
-1. Bản chất & Công thức then chốt: Nêu ngắn gọn bản chất hiện tượng, định lý, công thức mấu chốt hoặc điều kiện biên cần dùng.
-2. Các bước giải chi tiết: Trình bày logic từng bước một cách mạch lạc, dễ hiểu. Nếu là câu Đúng/Sai 4 ý (a, b, c, d) hãy phân tích chi tiết từng mệnh đề con vì sao đúng hay sai. Công thức toán học hãy để trong định dạng LaTeX $...$ hoặc $$...$$.
-3. Mẹo phản xạ & Cảnh báo bẫy: Chỉ ra lỗi sai phổ biến học sinh hay mắc phải, điểm gây nhiễu, cách loại trừ nhanh hoặc mẹo nhớ lâu.
-
-Hãy viết bằng tiếng Việt truyền cảm, sư phạm, chặt chẽ và chuẩn xác.`;
-
-            const requestBody = {
-                contents: [{ parts: [{ text: promptText }] }],
-                generationConfig: {
-                    temperature: 0.2,
-                    maxOutputTokens: 8192,
-                    thinkingConfig: {
-                        thinkingLevel: thinkingLevel
-                    }
-                }
-            };
-
-            const res = await callGeminiGenerateContent(apiUrl, requestBody);
-            const resData = await res.json();
-            const text = resData.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!text) {
-                if (resData.error) throw new Error(resData.error.message || "Lỗi gọi API Gemini");
-                throw new Error("Không nhận được nội dung lời giải từ Gemini AI.");
-            }
-            return text.trim();
-        }
-
-        function renderDetailedSolutionHtml(idx, solText) {
-            const container = document.getElementById(`detailed-solution-container-${idx}`);
-            if (!container) return;
-            container.style.display = 'block';
-
-            const formattedHtml = formatAiDiagnosisHtml(solText);
-
-            container.innerHTML = `
-                <div class="detailed-solution-card">
-                    <div class="detailed-solution-header">
-                        <div class="detailed-solution-title">
-                            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                            <span>Lời Giải Chi Tiết Toàn Diện (AI Solution)</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <button class="btn-ai-resolute" onclick="fetchDetailedSolution(${idx}, true)" title="Bỏ qua cache và phân tích lại từ đầu"><svg class="icon-svg icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> <span>Giải lại câu này</span></button>
-                            <button class="btn-ai-sol-close" onclick="closeDetailedSolution(${idx})" title="Thu gọn">✕</button>
-                        </div>
-                    </div>
-                    <div class="detailed-solution-body">
-                        ${formattedHtml}
-                    </div>
-                </div>`;
-
-            if (window.MathJax && window.MathJax.typesetPromise) {
-                MathJax.typesetPromise([container]).catch(e => console.warn('MathJax sol error:', e));
-            }
-        }
-
-        function closeDetailedSolution(idx) {
-            if (currentSession && currentSession.solutionsOpened) {
-                currentSession.solutionsOpened[idx] = false;
-            }
-            const container = document.getElementById(`detailed-solution-container-${idx}`);
-            if (container) container.style.display = 'none';
-        }
-
         function selectMC(oIdx, qIdx = currentSession.currentIndex) { if (currentSession.isSubmitted) return; currentSession.currentIndex = qIdx; currentSession.answers[qIdx] = oIdx; saveActiveExamSession(); renderQuestion(); renderNavGrid(); }
         function selectMR(oIdx, qIdx = currentSession.currentIndex) { if (currentSession.isSubmitted) return; currentSession.currentIndex = qIdx; let ans = currentSession.answers[qIdx] || {}; ans[oIdx] = !ans[oIdx]; currentSession.answers[qIdx] = ans; saveActiveExamSession(); renderQuestion(); renderNavGrid(); }
         function selectTF(sIdx, val, qIdx = currentSession.currentIndex) { if (currentSession.isSubmitted) return; currentSession.currentIndex = qIdx; let ans = currentSession.answers[qIdx] || {}; if (ans[sIdx] === val) delete ans[sIdx]; else ans[sIdx] = val; currentSession.answers[qIdx] = ans; saveActiveExamSession(); renderQuestion(); renderNavGrid(); }
@@ -10242,7 +8073,7 @@ Hãy viết bằng tiếng Việt truyền cảm, sư phạm, chặt chẽ và c
             saveActiveExamSession();
             renderQuestion({ scrollToIdx: idx });
             renderNavGrid();
-            if (isMobileViewport() && !navDockCollapsed) {
+            if (isNavPanelOverlay() && !navDockCollapsed) {
                 toggleNavDock(true);
             }
         }
@@ -10983,11 +8814,9 @@ Hãy viết bằng tiếng Việt truyền cảm, sư phạm, chặt chẽ và c
             
             clearInterval(currentSession.intervalTotal);
             currentSession.isSubmitted = true;
+            openedExplanations = {};
             if (currentSession.subjectKey) {
                 await deleteExamDraft(currentSession.subjectKey);
-            }
-            if (currentSession.mode !== 'review' && !isTsaMockStep) {
-                window.justFinishedExam = true;
             }
             
             const scoreResult = recalculateCurrentScore(isTsaMockStep);
@@ -11123,12 +8952,6 @@ Hãy viết bằng tiếng Việt truyền cảm, sư phạm, chặt chẽ và c
                     }
                 }
 
-                if (isEligibleForAi && getGeminiApiKey()) {
-                    runBackgroundAiAdvisor('tsa', false, examKey, null).catch(err => {
-                        console.warn("Background AI Advisor notification:", err);
-                    });
-                }
-
                 clearTsaMockSession();
                 clearActiveExamSession();
                 openTsaSummaryScreen(summaryRecord);
@@ -11197,13 +9020,6 @@ Hãy viết bằng tiếng Việt truyền cảm, sư phạm, chặt chẽ và c
                     } catch (err) {
                         console.error("Lỗi khi lưu exam_history:", err);
                     }
-                }
-
-                // 3. Tự động kích hoạt Cố vấn AI ngầm nếu thỏa mãn điều kiện chống spam >= 20% và có API Key
-                if (isEligibleForAi && getGeminiApiKey() && examSub && examSub !== 'all') {
-                    runBackgroundAiAdvisor(examSub, false, currentSession.subjectKey, currentSession.lastHistoryPushKey).catch(err => {
-                        console.warn("Background AI Advisor notification:", err);
-                    });
                 }
             }
 
@@ -11367,13 +9183,6 @@ Hãy viết bằng tiếng Việt truyền cảm, sư phạm, chặt chẽ và c
                 }
             }
 
-            // Xóa cache lời giải chi tiết của câu này (để tránh lưu lời giải theo đề/đáp án cũ)
-            const solKey = `sol_${currentSession.subjectKey || 'exam'}_${currentSession.currentIndex}`;
-            delete detailedSolutionMemCache[solKey];
-            if (!window.isGuestMode) {
-                try { sessionStorage.removeItem(solKey); } catch(e) {}
-            }
-
             closeEditModal(); 
             renderQuestion(); 
             renderNavGrid();
@@ -11457,8 +9266,7 @@ Hãy viết bằng tiếng Việt truyền cảm, sư phạm, chặt chẽ và c
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (activeEl && activeEl.isContentEditable)) return;
 
             const editModal = document.getElementById('edit-modal');
-            const apiKeyModal = document.getElementById('api-key-modal');
-            if ((editModal && editModal.style.display === 'flex') || (apiKeyModal && apiKeyModal.style.display === 'flex')) return;
+            if (editModal && editModal.style.display === 'flex') return;
 
             if (e.key === 'ArrowLeft') {
                 e.preventDefault();
@@ -11498,8 +9306,6 @@ Hãy viết bằng tiếng Việt truyền cảm, sư phạm, chặt chẽ và c
                     console.warn("Lỗi đọc session bài thi dở:", e);
                 }
             }
-
-            updateHeaderKeyStatus();
 
             // Khôi phục phiên làm bài hoặc phiên thi thử TSA nếu có trong sessionStorage
             const storedTsaMock = hasAuthorizedAccess ? loadTsaMockSessionFromStorage() : null;
