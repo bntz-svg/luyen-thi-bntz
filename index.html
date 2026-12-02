@@ -3165,6 +3165,84 @@
                 background: #334155 !important;
             }
         }
+
+        /* TOAST BÁO TRẠNG THÁI LƯU & ĐỒNG BỘ ĐÁM MÂY */
+        .sync-toast {
+            position: fixed;
+            right: 20px;
+            bottom: 76px;
+            z-index: 100002;
+            max-width: 360px;
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 13px;
+            line-height: 1.45;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        .sync-toast.show {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .sync-toast.synced {
+            background: #ecfdf5;
+            border-color: #6ee7b7;
+            color: #065f46;
+        }
+        .sync-toast.local-only {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+        .sync-toast-icon {
+            flex-shrink: 0;
+            margin-top: 1px;
+            display: inline-flex;
+        }
+        .sync-toast-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .sync-toast-title {
+            font-weight: 800;
+            font-size: 13.5px;
+            margin-bottom: 2px;
+        }
+        .sync-toast-sub {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .sync-toast-close {
+            background: none;
+            border: none;
+            color: currentColor;
+            opacity: 0.65;
+            font-size: 15px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+            flex-shrink: 0;
+        }
+        .sync-toast-close:hover {
+            opacity: 1;
+        }
+        @media (max-width: 768px) {
+            .sync-toast {
+                left: 12px;
+                right: 12px;
+                bottom: 72px;
+                max-width: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -4086,6 +4164,8 @@
         </div>
     </div>
 
+    <div id="sync-status-toast" class="sync-toast" role="status" aria-live="polite"></div>
+
     <script>
         // MÃ CẤU HÌNH FIREBASE LẤY TỪ ẢNH CỦA MÀY
         const firebaseConfig = {
@@ -4122,7 +4202,49 @@
 
         let cloudDB = null;
         let isCloudActive = false;
+        let isFirebaseConnected = false;
         let cloudListenersInitialized = false;
+        let syncToastTimer = null;
+
+        function hideSyncToast() {
+            const toast = document.getElementById('sync-status-toast');
+            if (!toast) return;
+            toast.classList.remove('show');
+            if (syncToastTimer) {
+                clearTimeout(syncToastTimer);
+                syncToastTimer = null;
+            }
+            setTimeout(() => {
+                if (!toast.classList.contains('show')) {
+                    toast.style.display = 'none';
+                }
+            }, 220);
+        }
+
+        function showSyncToast(status, title, subtitle = '', durationMs) {
+            const toast = document.getElementById('sync-status-toast');
+            if (!toast) return;
+            if (syncToastTimer) {
+                clearTimeout(syncToastTimer);
+                syncToastTimer = null;
+            }
+            const isSynced = (status === 'synced');
+            const iconSvg = isSynced
+                ? `<svg class="icon-svg" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><polyline points="9 13 11.5 15.5 16 11"/></svg>`
+                : `<svg class="icon-svg" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+            toast.className = `sync-toast ${isSynced ? 'synced' : 'local-only'}`;
+            toast.innerHTML = `
+                <span class="sync-toast-icon">${iconSvg}</span>
+                <div class="sync-toast-body">
+                    <div class="sync-toast-title">${escapeHtml(title)}</div>
+                    ${subtitle ? `<div class="sync-toast-sub">${escapeHtml(subtitle)}</div>` : ''}
+                </div>
+                <button type="button" class="sync-toast-close" onclick="hideSyncToast()" aria-label="Đóng thông báo">✕</button>`;
+            toast.style.display = 'flex';
+            requestAnimationFrame(() => toast.classList.add('show'));
+            const timeout = typeof durationMs === 'number' ? durationMs : (isSynced ? 5000 : 7500);
+            syncToastTimer = setTimeout(() => hideSyncToast(), timeout);
+        }
 
         try {
             if (!firebase.apps || !firebase.apps.length) {
@@ -4133,7 +4255,39 @@
             if (firebase.auth) {
                 firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(e => console.warn("Lỗi cấu hình Session Persistence:", e));
             }
+            if (cloudDB && typeof cloudDB.ref === 'function') {
+                cloudDB.ref('.info/connected').on('value', (snap) => {
+                    isFirebaseConnected = !!snap.val();
+                    if (!window.isGuestMode && sessionStorage.getItem('bntz_pin_authorized') === 'true') {
+                        const badge = document.getElementById('cloud-sync-badge');
+                        if (badge) {
+                            if (isFirebaseConnected) {
+                                badge.className = 'cloud-status';
+                                badge.title = 'Đã đồng bộ dữ liệu với Firebase Cloud';
+                                badge.innerHTML = `<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> <span>Đã đồng bộ Cloud</span>`;
+                                badge.style.background = "#d1fae5";
+                                badge.style.color = "#065f46";
+                            } else {
+                                badge.className = 'cloud-status';
+                                badge.title = 'Mất kết nối mạng - đang lưu tạm trên máy';
+                                badge.innerHTML = `<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg> <span>Chưa kết nối Cloud</span>`;
+                                badge.style.background = "#fef3c7";
+                                badge.style.color = "#92400e";
+                            }
+                        }
+                        if (isFirebaseConnected && typeof flushPendingCloudSyncs === 'function') {
+                            flushPendingCloudSyncs().catch(() => {});
+                        }
+                    }
+                });
+            }
         } catch(e) { console.log("Lỗi khởi tạo Firebase:", e); }
+
+        window.addEventListener('online', () => {
+            if (canWriteToCloud() && typeof flushPendingCloudSyncs === 'function') {
+                flushPendingCloudSyncs().catch(() => {});
+            }
+        });
 
         function canWriteToCloud() {
             return !window.isGuestMode && sessionStorage.getItem('bntz_pin_authorized') === 'true' && isCloudActive && !!cloudDB;
@@ -4287,21 +4441,40 @@
             const badge = document.getElementById('cloud-sync-badge');
 
             try {
-                // 1. Kéo dữ liệu thư viện 1 lần duy nhất (once) khi mở khóa thành công để tiết kiệm băng thông
+                // 1. Kéo dữ liệu thư viện 1 lần duy nhất (once) và gộp (merge) với dữ liệu cục bộ để không ghi đè ngược bài mới
                 cloudDB.ref('library').once('value').then(async (snapshot) => {
                     if (window.isGuestMode) return;
-                    const data = snapshot.val();
-                    if (data) {
-                        library = data;
-                        try {
-                            const db = await openDB();
-                            const tx = db.transaction(storeName, "readwrite");
-                            const store = tx.objectStore(storeName);
-                            store.clear();
-                            for (const [k, v] of Object.entries(library)) { store.put({ id: k, data: v }); }
-                        } catch (dbErr) {
-                            console.warn("Lỗi lưu IndexedDB từ Firebase:", dbErr);
+                    const cloudData = snapshot.val() || {};
+                    let localDb = {};
+                    try { localDb = await getAllFromDB(); } catch (dbReadErr) {}
+                    const { mergedLibrary: localCombined } = mergeLibraryWithLocalSources(localDb, library || {});
+                    const { mergedLibrary, keysNeedingCloudPush } = mergeLibraryWithLocalSources(localCombined, cloudData);
+                    library = mergedLibrary;
+                    window.library = library;
+                    const deletedExams = loadDeletedExamKeys();
+                    try {
+                        const db = await openDB();
+                        if (db) {
+                            await new Promise((resolve) => {
+                                try {
+                                    const tx = db.transaction(storeName, "readwrite");
+                                    const store = tx.objectStore(storeName);
+                                    for (const delKey of deletedExams) { store.delete(delKey); }
+                                    for (const [k, v] of Object.entries(library)) { store.put({ id: k, data: v }); }
+                                    tx.oncomplete = () => resolve();
+                                    tx.onerror = () => resolve();
+                                } catch (txErr) { resolve(); }
+                            });
                         }
+                    } catch (dbErr) {
+                        console.warn("Lỗi lưu IndexedDB từ Firebase:", dbErr);
+                    }
+                    for (const [k, v] of Object.entries(library)) {
+                        saveExamHistoryToLocalStorage(k, (v && Array.isArray(v.history)) ? v.history : []);
+                    }
+                    keysNeedingCloudPush.forEach(k => markExamPendingCloudSync(k));
+                    if (keysNeedingCloudPush.length > 0 || loadPendingCloudSyncKeys().length > 0) {
+                        flushPendingCloudSyncs().catch(() => {});
                     }
                     if (badge) {
                         badge.className = 'cloud-status';
@@ -4428,6 +4601,11 @@
 
                     // Môn được bật (ON): Kéo về thuần túy nội dung đề thi gốc (câu hỏi, đáp án, ngữ liệu)
                     // TUYỆT ĐỐI KHÔNG kéo theo bài làm, lịch sử điểm số hay phân tích Cố vấn AI của Admin
+                    const existingGuestHist = mergeHistoryArrays(
+                        (library[key] && library[key].history) ? library[key].history : [],
+                        (localDbExams[key] && localDbExams[key].history) ? localDbExams[key].history : [],
+                        new Set()
+                    ).merged;
                     const sanitized = {
                         id: exam.id || key,
                         title: exam.title || exam.name || 'Đề thi',
@@ -4439,7 +4617,7 @@
                         passages: exam.passages || {},
                         isCustom: !!exam.isCustom,
                         dateAdded: exam.dateAdded || Date.now(),
-                        history: (localDbExams[key] && localDbExams[key].history) ? localDbExams[key].history : [],
+                        history: existingGuestHist,
                         draft: (guestDrafts && guestDrafts[key]) ? guestDrafts[key] : ((localDbExams[key] && localDbExams[key].draft) ? localDbExams[key].draft : null)
                     };
 
@@ -4520,7 +4698,11 @@
                     await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
                     await firebase.auth().signInWithEmailAndPassword('admin@bntz.com', entered);
                 }
-                try { library = await getAllFromDB(); } catch (dbErr) {}
+                let localDb = {};
+                try { localDb = await getAllFromDB(); } catch (dbErr) {}
+                const { mergedLibrary } = mergeLibraryWithLocalSources(localDb, library || {});
+                library = hydrateLibraryFromLocalHistory(mergedLibrary);
+                window.library = library;
                 updateAdminGuestToggleUI(currentFilter);
                 if (window._pendingLockedExamKey && library[window._pendingLockedExamKey]) { const k = window._pendingLockedExamKey; window._pendingLockedExamKey = null; openDetailView(k); }
                 renderHomeStats();
@@ -4670,7 +4852,7 @@
 
             if (canWriteToCloud()) {
                 try {
-                    await cloudDB.ref('drafts/' + examKey).set(draftData);
+                    await withTimeout(cloudDB.ref('drafts/' + examKey).set(sanitizeForFirebase(draftData)), 3500, 'Timeout lưu draft lên Cloud');
                 } catch (e) {
                     console.error("Lỗi đồng bộ draft lên Firebase:", e);
                 }
@@ -4702,7 +4884,7 @@
 
             if (canWriteToCloud()) {
                 try {
-                    await cloudDB.ref('drafts/' + examKey).remove();
+                    await withTimeout(cloudDB.ref('drafts/' + examKey).remove(), 2500, 'Timeout xóa draft trên Cloud');
                 } catch (e) {
                     console.error("Lỗi xóa draft trên Firebase:", e);
                 }
@@ -4740,6 +4922,384 @@
             el.classList.add('view-transition');
         }
 
+        const LOCAL_HISTORY_STORAGE_KEY = 'bntz_exam_history_v1';
+        const DELETED_HISTORY_IDS_KEY = 'bntz_deleted_history_ids_v1';
+        const DELETED_EXAM_KEYS_KEY = 'bntz_deleted_exam_keys_v1';
+        const PENDING_CLOUD_SYNC_KEY = 'bntz_pending_cloud_sync_v1';
+        const TSA_MOCK_LOCAL_STORAGE_KEY = 'bntz_tsa_mock_session_v1';
+
+        function withTimeout(promise, ms, timeoutMsg = 'Firebase sync timeout') {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error(timeoutMsg)), ms))
+            ]);
+        }
+
+        function sanitizeForFirebase(val) {
+            if (val === undefined) return undefined;
+            if (val === null) return null;
+            if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+            if (typeof val !== 'object') return val;
+            if (Array.isArray(val)) {
+                return val.map(item => (item === undefined ? null : sanitizeForFirebase(item)));
+            }
+            const out = {};
+            for (const [k, v] of Object.entries(val)) {
+                if (v === undefined) continue;
+                const clean = sanitizeForFirebase(v);
+                if (clean !== undefined) out[k] = clean;
+            }
+            return out;
+        }
+
+        function generateHistoryId() {
+            return 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        }
+
+        function getHistoryEntryKey(entry) {
+            if (!entry || typeof entry !== 'object') return '';
+            if (entry.id) return String(entry.id);
+            return `legacy|${entry.timestamp || ''}|${entry.date || ''}|${entry.score || ''}|${entry.correctCount || 0}|${entry.totalQ || 0}|${entry.partTitle || ''}|${entry.isTsaFullMock ? '1' : '0'}`;
+        }
+
+        function toSparseIndexMap(val) {
+            const out = {};
+            if (!val || typeof val !== 'object') return out;
+            if (Array.isArray(val)) {
+                val.forEach((v, idx) => {
+                    if (v !== null && v !== undefined) out[idx] = v;
+                });
+                return out;
+            }
+            for (const [k, v] of Object.entries(val)) {
+                if (v !== null && v !== undefined) out[k] = v;
+            }
+            return out;
+        }
+
+        function normalizeHistoryEntry(entry) {
+            if (!entry || typeof entry !== 'object') return null;
+            const copy = { ...entry };
+            copy.questions = Array.isArray(copy.questions)
+                ? copy.questions.filter(Boolean)
+                : (copy.questions && typeof copy.questions === 'object' ? Object.values(copy.questions).filter(Boolean) : []);
+            copy.wrongQs = Array.isArray(copy.wrongQs)
+                ? copy.wrongQs
+                : (copy.wrongQs && typeof copy.wrongQs === 'object' ? Object.values(copy.wrongQs) : []);
+            copy.answers = toSparseIndexMap(copy.answers);
+            copy.bookmarks = toSparseIndexMap(copy.bookmarks);
+            copy.scoreCard = toSparseIndexMap(copy.scoreCard);
+            copy.timeSpent = toSparseIndexMap(copy.timeSpent);
+            if (Array.isArray(copy.partResults)) {
+                copy.partResults = copy.partResults.map(pr => (pr ? normalizeHistoryEntry(pr) : null));
+            }
+            return copy;
+        }
+
+        function readJsonStorageArray(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+
+        function writeJsonStorageArray(key, arr) {
+            try {
+                localStorage.setItem(key, JSON.stringify((arr || []).slice(-300)));
+            } catch (e) {}
+        }
+
+        function loadDeletedHistoryIds() {
+            return new Set(readJsonStorageArray(DELETED_HISTORY_IDS_KEY));
+        }
+
+        function markHistoryIdDeleted(idKey) {
+            if (!idKey) return;
+            const list = readJsonStorageArray(DELETED_HISTORY_IDS_KEY);
+            if (!list.includes(idKey)) {
+                list.push(idKey);
+                writeJsonStorageArray(DELETED_HISTORY_IDS_KEY, list);
+            }
+        }
+
+        function loadDeletedExamKeys() {
+            return new Set(readJsonStorageArray(DELETED_EXAM_KEYS_KEY));
+        }
+
+        function markExamKeyDeleted(examKey) {
+            if (!examKey) return;
+            const list = readJsonStorageArray(DELETED_EXAM_KEYS_KEY);
+            if (!list.includes(examKey)) {
+                list.push(examKey);
+                writeJsonStorageArray(DELETED_EXAM_KEYS_KEY, list);
+            }
+        }
+
+        function unmarkExamKeyDeleted(examKey) {
+            if (!examKey) return;
+            const list = readJsonStorageArray(DELETED_EXAM_KEYS_KEY).filter(k => k !== examKey);
+            writeJsonStorageArray(DELETED_EXAM_KEYS_KEY, list);
+        }
+
+        function loadPendingCloudSyncKeys() {
+            return readJsonStorageArray(PENDING_CLOUD_SYNC_KEY);
+        }
+
+        function markExamPendingCloudSync(examKey) {
+            if (!examKey || window.isGuestMode) return;
+            const list = loadPendingCloudSyncKeys();
+            if (!list.includes(examKey)) {
+                list.push(examKey);
+                writeJsonStorageArray(PENDING_CLOUD_SYNC_KEY, list);
+            }
+        }
+
+        function clearExamPendingCloudSync(examKey) {
+            if (!examKey) return;
+            const list = loadPendingCloudSyncKeys().filter(k => k !== examKey);
+            writeJsonStorageArray(PENDING_CLOUD_SYNC_KEY, list);
+        }
+
+        function loadLocalHistoryMap() {
+            try {
+                const raw = localStorage.getItem(LOCAL_HISTORY_STORAGE_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch (e) {
+                console.warn("Lỗi đọc localStorage history:", e);
+                return {};
+            }
+        }
+
+        function compactHistoryForLocalStorage(historyArr) {
+            const stripLargeImages = (q) => {
+                if (!q || typeof q !== 'object') return q;
+                const c = { ...q };
+                if (typeof c.image === 'string' && c.image.startsWith('data:image/') && c.image.length > 8192) c.image = '';
+                if (typeof c.contextImage === 'string' && c.contextImage.startsWith('data:image/') && c.contextImage.length > 8192) c.contextImage = '';
+                return c;
+            };
+            return (Array.isArray(historyArr) ? historyArr : []).map(item => {
+                const norm = normalizeHistoryEntry(item);
+                if (!norm) return null;
+                norm.questions = norm.questions.map(stripLargeImages);
+                if (Array.isArray(norm.partResults)) {
+                    norm.partResults = norm.partResults.map(pr => {
+                        if (!pr) return null;
+                        const p = { ...pr };
+                        if (Array.isArray(p.questions)) p.questions = p.questions.map(stripLargeImages);
+                        return p;
+                    });
+                }
+                return norm;
+            }).filter(Boolean);
+        }
+
+        function saveExamHistoryToLocalStorage(examKey, historyArr) {
+            if (!examKey || window.isGuestMode) return;
+            const map = loadLocalHistoryMap();
+            if (historyArr === null) {
+                delete map[examKey];
+            } else {
+                map[examKey] = (Array.isArray(historyArr) ? historyArr : []).map(normalizeHistoryEntry).filter(Boolean);
+            }
+            try {
+                localStorage.setItem(LOCAL_HISTORY_STORAGE_KEY, JSON.stringify(map));
+            } catch (e) {
+                try {
+                    if (historyArr !== null) {
+                        map[examKey] = compactHistoryForLocalStorage(historyArr);
+                    }
+                    localStorage.setItem(LOCAL_HISTORY_STORAGE_KEY, JSON.stringify(map));
+                } catch (e2) {
+                    console.warn("Không thể ghi localStorage history (hết dung lượng):", e2);
+                }
+            }
+        }
+
+        function mergeQuestionImages(preferEntry, fallbackEntry) {
+            if (!preferEntry || !fallbackEntry) return preferEntry;
+            if (!Array.isArray(preferEntry.questions) || !Array.isArray(fallbackEntry.questions)) return preferEntry;
+            preferEntry.questions = preferEntry.questions.map((q, idx) => {
+                const fb = fallbackEntry.questions[idx];
+                if (!q || !fb) return q;
+                if ((!q.image && fb.image) || (!q.contextImage && fb.contextImage)) {
+                    return {
+                        ...q,
+                        image: q.image || fb.image || null,
+                        contextImage: q.contextImage || fb.contextImage || null
+                    };
+                }
+                return q;
+            });
+            return preferEntry;
+        }
+
+        function mergeHistoryArrays(localHist, cloudHist, deletedIdSet = loadDeletedHistoryIds()) {
+            const localList = (Array.isArray(localHist) ? localHist : []).map(normalizeHistoryEntry).filter(Boolean);
+            const cloudList = (Array.isArray(cloudHist) ? cloudHist : []).map(normalizeHistoryEntry).filter(Boolean);
+            const map = new Map();
+            const cloudKeys = new Set();
+
+            cloudList.forEach((item, idx) => {
+                const key = getHistoryEntryKey(item);
+                if (!key || deletedIdSet.has(key)) return;
+                cloudKeys.add(key);
+                map.set(key, { entry: item, order: idx });
+            });
+
+            let localHasUnsynced = false;
+            localList.forEach((item, idx) => {
+                const key = getHistoryEntryKey(item);
+                if (!key || deletedIdSet.has(key)) return;
+                if (!cloudKeys.has(key)) {
+                    localHasUnsynced = true;
+                    map.set(key, { entry: item, order: -1000 + idx });
+                    return;
+                }
+                const existing = map.get(key);
+                const localTs = Number(item.updatedAt || item.timestamp || 0);
+                const cloudTs = Number(existing.entry.updatedAt || existing.entry.timestamp || 0);
+                if (localTs > cloudTs) {
+                    localHasUnsynced = true;
+                    map.set(key, { entry: mergeQuestionImages({ ...item }, existing.entry), order: existing.order });
+                } else {
+                    map.set(key, { entry: mergeQuestionImages({ ...existing.entry }, item), order: existing.order });
+                }
+            });
+
+            const completedTsaRunIds = new Set();
+            for (const { entry } of map.values()) {
+                if (entry.isTsaFullMock && entry.tsaMockRunId) {
+                    completedTsaRunIds.add(entry.tsaMockRunId);
+                }
+            }
+
+            const merged = [];
+            for (const { entry, order } of map.values()) {
+                if (entry.isTsaPartAttempt && entry.tsaMockRunId && completedTsaRunIds.has(entry.tsaMockRunId)) {
+                    continue;
+                }
+                merged.push({ entry, order });
+            }
+
+            merged.sort((a, b) => {
+                const ta = Number(a.entry.timestamp || 0);
+                const tb = Number(b.entry.timestamp || 0);
+                if (ta !== tb) return tb - ta;
+                return a.order - b.order;
+            });
+
+            return {
+                merged: merged.map(item => item.entry),
+                localHasUnsynced
+            };
+        }
+
+        function hydrateLibraryFromLocalHistory(libObj) {
+            const target = (libObj && typeof libObj === 'object') ? libObj : {};
+            if (window.isGuestMode) return target;
+            const localHistMap = loadLocalHistoryMap();
+            const deletedIds = loadDeletedHistoryIds();
+            for (const [key, localHist] of Object.entries(localHistMap)) {
+                if (!target[key]) continue;
+                const res = mergeHistoryArrays(localHist, target[key].history || [], deletedIds);
+                target[key].history = res.merged;
+            }
+            return target;
+        }
+
+        function mergeLibraryWithLocalSources(localBaseLib, cloudLib) {
+            const localMap = (localBaseLib && typeof localBaseLib === 'object') ? localBaseLib : {};
+            const cloudMap = (cloudLib && typeof cloudLib === 'object') ? cloudLib : {};
+            const localHistMap = window.isGuestMode ? {} : loadLocalHistoryMap();
+            const deletedExams = window.isGuestMode ? new Set() : loadDeletedExamKeys();
+            const deletedHistoryIds = window.isGuestMode ? new Set() : loadDeletedHistoryIds();
+
+            const allKeys = new Set([
+                ...Object.keys(cloudMap),
+                ...Object.keys(localMap)
+            ]);
+
+            const mergedLibrary = {};
+            const keysNeedingCloudPush = [];
+
+            for (const key of allKeys) {
+                if (deletedExams.has(key)) continue;
+                const cloudExam = cloudMap[key];
+                const localExam = localMap[key];
+                const localHistMirror = Array.isArray(localHistMap[key]) ? localHistMap[key] : [];
+
+                if (!cloudExam && localExam) {
+                    const mergedLocal = mergeHistoryArrays(localHistMirror, localExam.history || [], deletedHistoryIds);
+                    mergedLibrary[key] = { ...localExam, history: mergedLocal.merged };
+                    keysNeedingCloudPush.push(key);
+                    continue;
+                }
+
+                if (cloudExam) {
+                    const combinedLocalHist = mergeHistoryArrays(
+                        localHistMirror,
+                        (localExam && Array.isArray(localExam.history)) ? localExam.history : [],
+                        deletedHistoryIds
+                    ).merged;
+                    const { merged, localHasUnsynced } = mergeHistoryArrays(
+                        combinedLocalHist,
+                        Array.isArray(cloudExam.history) ? cloudExam.history : [],
+                        deletedHistoryIds
+                    );
+                    const mergedExam = {
+                        ...cloudExam,
+                        history: merged
+                    };
+                    if (!mergedExam.draft && localExam && localExam.draft) {
+                        mergedExam.draft = localExam.draft;
+                    }
+                    mergedLibrary[key] = mergedExam;
+                    if (localHasUnsynced) {
+                        keysNeedingCloudPush.push(key);
+                    }
+                }
+            }
+
+            return { mergedLibrary, keysNeedingCloudPush };
+        }
+
+        let isFlushingPendingSync = false;
+        async function flushPendingCloudSyncs() {
+            if (isFlushingPendingSync || !canWriteToCloud() || !isFirebaseConnected) return false;
+            const pendingKeys = loadPendingCloudSyncKeys();
+            if (!pendingKeys.length) return false;
+
+            isFlushingPendingSync = true;
+            let syncedAny = false;
+            try {
+                for (const key of pendingKeys) {
+                    if (!canWriteToCloud() || !isFirebaseConnected) break;
+                    if (!library[key]) {
+                        clearExamPendingCloudSync(key);
+                        continue;
+                    }
+                    try {
+                        const cleanData = sanitizeForFirebase(library[key]);
+                        await withTimeout(cloudDB.ref('library/' + key).set(cleanData), 8000, 'Timeout đồng bộ bù lên Firebase');
+                        clearExamPendingCloudSync(key);
+                        syncedAny = true;
+                    } catch (err) {
+                        console.warn(`Chưa thể đồng bộ bù đề ${key}:`, err);
+                    }
+                }
+                if (syncedAny) {
+                    showSyncToast('synced', 'Đã lưu & đồng bộ lên đám mây', 'Các bài làm lưu tạm trên máy đã được cập nhật lên Firebase.');
+                }
+            } finally {
+                isFlushingPendingSync = false;
+            }
+            return syncedAny;
+        }
+
         let cachedDBInstance = null;
         function openDB() {
             if (cachedDBInstance) return Promise.resolve(cachedDBInstance);
@@ -4775,11 +5335,17 @@
         }
         
         async function saveToDB(key, data) {
+            if (!key || !data) return { localSaved: false, cloudSynced: false, cloudError: 'invalid_input' };
             if (window.isGuestMode) {
                 data.isGuestLocalOnly = true;
+            } else {
+                unmarkExamKeyDeleted(key);
             }
             library[key] = data;
             window.library = library;
+            if (!window.isGuestMode) {
+                saveExamHistoryToLocalStorage(key, data.history || []);
+            }
             try {
                 const db = await openDB();
                 if (db) {
@@ -4798,11 +5364,20 @@
             }
             if (canWriteToCloud()) {
                 try {
-                    await cloudDB.ref('library/' + key).set(data);
+                    const cleanData = sanitizeForFirebase(data);
+                    const timeoutMs = (isFirebaseConnected && navigator.onLine !== false) ? 8000 : 2500;
+                    await withTimeout(cloudDB.ref('library/' + key).set(cleanData), timeoutMs, 'Timeout ghi dữ liệu lên Firebase');
+                    clearExamPendingCloudSync(key);
+                    return { localSaved: true, cloudSynced: true, cloudError: null };
                 } catch(e) {
                     console.error("Lỗi sync nhánh con lên Firebase:", e);
+                    markExamPendingCloudSync(key);
+                    return { localSaved: true, cloudSynced: false, cloudError: e && e.message ? e.message : 'firebase_write_failed' };
                 }
+            } else if (!window.isGuestMode) {
+                markExamPendingCloudSync(key);
             }
+            return { localSaved: true, cloudSynced: false, cloudError: window.isGuestMode ? 'guest_mode' : 'offline_or_unauth' };
         }
 
         async function getAllFromDB() {
@@ -4831,6 +5406,11 @@
         async function deleteFromDB(key) {
             delete library[key];
             window.library = library;
+            if (!window.isGuestMode) {
+                markExamKeyDeleted(key);
+                clearExamPendingCloudSync(key);
+                saveExamHistoryToLocalStorage(key, null);
+            }
             await deleteExamDraft(key);
             try {
                 const db = await openDB();
@@ -4850,7 +5430,7 @@
             }
             if (canWriteToCloud()) {
                 try {
-                    await cloudDB.ref('library/' + key).remove();
+                    await withTimeout(cloudDB.ref('library/' + key).remove(), 4000, 'Timeout xóa trên Firebase');
                 } catch(e) {
                     console.error("Lỗi xóa nhánh con trên Firebase:", e);
                 }
@@ -6758,17 +7338,23 @@
 
         function saveTsaMockSession() {
             if (!activeTsaMockSession) return;
-            try { sessionStorage.setItem(TSA_MOCK_SESSION_KEY, JSON.stringify(activeTsaMockSession)); } catch (e) {}
+            const serialized = JSON.stringify(activeTsaMockSession);
+            try { sessionStorage.setItem(TSA_MOCK_SESSION_KEY, serialized); } catch (e) {}
+            if (!window.isGuestMode) {
+                try { localStorage.setItem(TSA_MOCK_LOCAL_STORAGE_KEY, serialized); } catch (e) {}
+            }
         }
 
         function clearTsaMockSession() {
             activeTsaMockSession = null;
             try { sessionStorage.removeItem(TSA_MOCK_SESSION_KEY); } catch (e) {}
+            try { localStorage.removeItem(TSA_MOCK_LOCAL_STORAGE_KEY); } catch (e) {}
         }
 
         function loadTsaMockSessionFromStorage() {
             try {
-                const raw = sessionStorage.getItem(TSA_MOCK_SESSION_KEY);
+                const raw = sessionStorage.getItem(TSA_MOCK_SESSION_KEY)
+                    || (!window.isGuestMode ? localStorage.getItem(TSA_MOCK_LOCAL_STORAGE_KEY) : null);
                 return raw ? JSON.parse(raw) : null;
             } catch (e) { return null; }
         }
@@ -6788,6 +7374,7 @@
                     activeTsaMockSession = stored;
                 } else {
                     activeTsaMockSession = {
+                        runId: 'tsa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                         examKey: examKey,
                         title: data.title || 'Đề Thi Thử TSA',
                         partStates: ['pending', 'pending', 'pending'],
@@ -6795,6 +7382,9 @@
                         inProgressPart: null
                     };
                 }
+            }
+            if (!activeTsaMockSession.runId) {
+                activeTsaMockSession.runId = 'tsa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
             }
             saveTsaMockSession();
 
@@ -6872,7 +7462,7 @@
             if (hasStarted) {
                 const ok = await showCustomConfirm({
                     title: 'Thoát phiên thi thử TSA?',
-                    message: 'Phiên thi thử 3 phần hiện tại chưa hoàn tất. Nếu thoát, kết quả các phần đã làm trong phiên này sẽ không được lưu.',
+                    message: 'Các phần bạn đã nộp vẫn được lưu trong lịch sử. Nếu thoát lúc này, bạn sẽ kết thúc lượt ghép 3 phần hiện tại.',
                     confirmText: 'Thoát khỏi phòng thi',
                     cancelText: 'Ở lại tiếp tục',
                     subCode: 'tsa'
@@ -7228,8 +7818,9 @@
         // --- XEM LẠI BÀI ---
         async function reviewPastExam(key, idx) {
             let data = library[key];
-            let h = data.history[idx];
-            if (!h.questions || !h.answers) {
+            if (!data || !Array.isArray(data.history) || !data.history[idx]) return;
+            let h = normalizeHistoryEntry(data.history[idx]);
+            if (!h || !h.questions || h.questions.length === 0) {
                 await showCustomAlert({ title: "Không thể xem lại", message: "Lượt thi cũ này chưa lưu dữ liệu chi tiết câu hỏi.", subCode: data ? data.subject : '' });
                 return;
             }
@@ -7244,12 +7835,14 @@
                 subject: data.subject, 
                 title: data.title, 
                 questions: h.questions, 
-                answers: h.answers, 
+                answers: h.answers || {}, 
                 bookmarks: h.bookmarks || {}, 
                 currentIndex: 0, 
                 totalSeconds: 0, 
                 intervalTotal: null, 
-                isSubmitted: true, 
+                isSubmitted: true,
+                isSaved: true,
+                savedHistoryId: h.id || null,
                 score: h.score,
                 scoreCard: h.scoreCard || {},
                 questionTimeSpent: h.timeSpent || {}
@@ -7310,6 +7903,10 @@
                 subCode: library[activeDetailKey].subject
             });
             if (ok) {
+                const removed = library[activeDetailKey].history ? library[activeDetailKey].history[index] : null;
+                if (removed && !window.isGuestMode) {
+                    markHistoryIdDeleted(getHistoryEntryKey(removed));
+                }
                 library[activeDetailKey].history.splice(index, 1);
                 await saveToDB(activeDetailKey, library[activeDetailKey]);
                 openDetailView(activeDetailKey);
@@ -7389,6 +7986,7 @@
         }
 
         async function exitToDashboard() { 
+            // Nút Thoát chỉ đóng giao diện phòng thi và dọn session tạm (KHÔNG xóa/ghi đè mảng lịch sử đã lưu)
             if (currentSession.fromTsaSummary && window.currentTsaSummaryRecord) {
                 clearInterval(currentSession.intervalTotal);
                 clearActiveExamSession();
@@ -7421,7 +8019,8 @@
             }
             clearInterval(currentSession.intervalTotal); 
             clearActiveExamSession();
-            if (currentSession.isSubmitted && currentSession.subjectKey && library[currentSession.subjectKey]) {
+            if (currentSession.subjectKey && library[currentSession.subjectKey]) {
+                hydrateLibraryFromLocalHistory(library);
                 navToDashboard(currentSession.subject || 'all');
                 openDetailView(currentSession.subjectKey);
             } else {
@@ -8784,6 +9383,9 @@
         }
 
         async function submitExam(auto = false) {
+            if (currentSession.isSubmitting) return;
+            if (currentSession.isSubmitted && currentSession.isSaved) return;
+
             const isTsaMockStep = (currentSession.tsaMockPartIndex !== undefined && currentSession.tsaMockPartIndex !== null && activeTsaMockSession);
             if (!auto) {
                 const totalQ = currentSession.questions ? currentSession.questions.length : 0;
@@ -8797,7 +9399,7 @@
                     : `Bạn đã hoàn thành toàn bộ <strong>${totalQ}/${totalQ}</strong> câu hỏi.<br>Xác nhận nộp bài và chấm điểm?`;
 
                 if (isTsaMockStep && currentSession.tsaMockPartIndex < 2) {
-                    msg = `Bạn đã hoàn thành <strong>${answeredCount}/${totalQ}</strong> câu hỏi của <strong>${escapeHtml(currentSession.tsaPartTitle || 'phần thi này')}</strong>.<br><br>Sau khi nộp, phần này sẽ được đánh dấu <strong>Đã thi (khóa)</strong> và điểm số chỉ hiển thị sau khi bạn hoàn thành cả 3 phần.`;
+                    msg = `Bạn đã hoàn thành <strong>${answeredCount}/${totalQ}</strong> câu hỏi của <strong>${escapeHtml(currentSession.tsaPartTitle || 'phần thi này')}</strong>.<br><br>Sau khi nộp, phần này sẽ được đánh dấu <strong>Đã thi (khóa)</strong> và lưu ngay kết quả; điểm tổng kết sẽ hiển thị sau khi hoàn thành cả 3 phần.`;
                 } else if (isTsaMockStep && currentSession.tsaMockPartIndex === 2) {
                     msg = `Bạn đã hoàn thành <strong>${answeredCount}/${totalQ}</strong> câu hỏi của phần thi cuối cùng.<br><br>Nộp bài để hoàn tất kỳ thi thử TSA và xem bảng tổng kết kết quả!`;
                 }
@@ -8811,231 +9413,339 @@
                 });
                 if (!ok) return;
             }
-            
-            clearInterval(currentSession.intervalTotal);
-            currentSession.isSubmitted = true;
-            openedExplanations = {};
-            if (currentSession.subjectKey) {
-                await deleteExamDraft(currentSession.subjectKey);
-            }
-            
-            const scoreResult = recalculateCurrentScore(isTsaMockStep);
-            const { correctCount, wrongQs, finalScoreVal, fullScoreHtml } = scoreResult;
-            const totalQ = currentSession.questions.length;
-            const timeSpentMap = { ...(currentSession.questionTimeSpent || {}) };
-            const totalActiveSeconds = Object.values(timeSpentMap).reduce((a, b) => a + b, 0);
-            const avgSecondsPerQ = totalQ > 0 ? Math.round(totalActiveSeconds / totalQ) : 0;
 
-            if (isTsaMockStep) {
-                const pIdx = currentSession.tsaMockPartIndex;
-                const examKey = activeTsaMockSession.examKey;
-                const data = library[examKey];
-                const partMeta = (data && Array.isArray(data.tsaParts) && data.tsaParts[pIdx]) ? data.tsaParts[pIdx] : TSA_PART_SPECS[pIdx];
+            currentSession.isSubmitting = true;
+            try {
+                clearInterval(currentSession.intervalTotal);
+                currentSession.isSubmitted = true;
+                openedExplanations = {};
+                if (currentSession.subjectKey) {
+                    await deleteExamDraft(currentSession.subjectKey);
+                }
 
-                activeTsaMockSession.partResults[pIdx] = {
-                    partIndex: pIdx,
-                    partKey: partMeta.partKey,
-                    title: partMeta.title,
-                    shortTitle: partMeta.shortTitle,
-                    correctCount: correctCount,
-                    totalQ: totalQ,
-                    wrongQs: wrongQs,
-                    bookmarks: { ...(currentSession.bookmarks || {}) },
-                    questions: [...(currentSession.questions || [])],
-                    answers: { ...(currentSession.answers || {}) },
-                    scoreCard: { ...(currentSession.scoreCard || {}) },
-                    timeSpent: timeSpentMap,
-                    totalActiveSeconds: totalActiveSeconds
-                };
-                activeTsaMockSession.partStates[pIdx] = 'done';
-                activeTsaMockSession.inProgressPart = null;
+                const scoreResult = recalculateCurrentScore(isTsaMockStep);
+                const { correctCount, wrongQs, finalScoreVal, fullScoreHtml } = scoreResult;
+                const totalQ = currentSession.questions.length;
+                const timeSpentMap = { ...(currentSession.questionTimeSpent || {}) };
+                const totalActiveSeconds = Object.values(timeSpentMap).reduce((a, b) => a + b, 0);
+                const avgSecondsPerQ = totalQ > 0 ? Math.round(totalActiveSeconds / totalQ) : 0;
 
-                if (pIdx < 2) {
-                    saveTsaMockSession();
+                if (isTsaMockStep) {
+                    if (!activeTsaMockSession.runId) {
+                        activeTsaMockSession.runId = 'tsa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                    }
+                    const pIdx = currentSession.tsaMockPartIndex;
+                    const examKey = activeTsaMockSession.examKey;
+                    const data = library[examKey] || {
+                        id: examKey,
+                        title: activeTsaMockSession.title || 'Đề Thi Thử TSA',
+                        subject: 'tsa',
+                        isTsaMock: true,
+                        questions: [],
+                        history: []
+                    };
+                    library[examKey] = data;
+                    const partMeta = (data && Array.isArray(data.tsaParts) && data.tsaParts[pIdx]) ? data.tsaParts[pIdx] : TSA_PART_SPECS[pIdx];
+
+                    activeTsaMockSession.partResults[pIdx] = {
+                        partIndex: pIdx,
+                        partKey: partMeta.partKey,
+                        title: partMeta.title,
+                        shortTitle: partMeta.shortTitle,
+                        correctCount: correctCount,
+                        totalQ: totalQ,
+                        wrongQs: wrongQs,
+                        bookmarks: { ...(currentSession.bookmarks || {}) },
+                        questions: [...(currentSession.questions || [])],
+                        answers: { ...(currentSession.answers || {}) },
+                        scoreCard: { ...(currentSession.scoreCard || {}) },
+                        timeSpent: timeSpentMap,
+                        totalActiveSeconds: totalActiveSeconds
+                    };
+                    activeTsaMockSession.partStates[pIdx] = 'done';
+                    activeTsaMockSession.inProgressPart = null;
+
+                    const now = new Date();
+                    const dateStrShort = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} ${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}`;
+
+                    if (pIdx < 2) {
+                        if (!currentSession.isSaved) {
+                            const partScoreVal = totalQ > 0 ? ((correctCount / totalQ) * 10).toFixed(2) : '0.00';
+                            const partEntry = {
+                                id: `${activeTsaMockSession.runId}_part_${pIdx}`,
+                                tsaMockRunId: activeTsaMockSession.runId,
+                                isTsaPartAttempt: true,
+                                partIndex: pIdx,
+                                partTitle: partMeta.title,
+                                timestamp: Date.now(),
+                                date: dateStrShort,
+                                score: partScoreVal,
+                                correctCount: correctCount,
+                                totalQ: totalQ,
+                                wrongQs: wrongQs,
+                                bookmarks: { ...(currentSession.bookmarks || {}) },
+                                questions: [...(currentSession.questions || [])],
+                                answers: { ...(currentSession.answers || {}) },
+                                scoreCard: { ...(currentSession.scoreCard || {}) },
+                                timeSpent: timeSpentMap,
+                                totalActiveSeconds: totalActiveSeconds,
+                                avgSecondsPerQ: avgSecondsPerQ
+                            };
+                            data.history = Array.isArray(data.history) ? data.history.filter(item => item && item.id !== partEntry.id) : [];
+                            data.history.unshift(partEntry);
+                            currentSession.isSaved = true;
+                            currentSession.savedHistoryId = partEntry.id;
+
+                            const syncResult = await saveToDB(examKey, data);
+                            if (canWriteToCloud()) {
+                                try {
+                                    const wrongPartList = wrongQs.map(qIdx =>
+                                        buildWrongQuestionRecord(currentSession.questions[qIdx] || {}, qIdx, currentSession.answers[qIdx], timeSpentMap[qIdx] || 0)
+                                    );
+                                    const answeredPartCount = Object.keys(currentSession.answers || {}).length;
+                                    await withTimeout(cloudDB.ref('exam_history/tsa').push(sanitizeForFirebase({
+                                        timestamp: partEntry.timestamp,
+                                        dateStr: dateStrShort,
+                                        examId: examKey,
+                                        examTitle: `${data.title || 'Đề Thi Thử TSA'} · ${partMeta.shortTitle || partMeta.title}`,
+                                        subject: 'tsa',
+                                        score: parseFloat(partScoreVal),
+                                        correctCount: correctCount,
+                                        total: totalQ,
+                                        answeredCount: answeredPartCount,
+                                        isEligibleForAi: totalQ > 0 && (answeredPartCount / totalQ) >= 0.2,
+                                        timeSpent: timeSpentMap,
+                                        totalActiveSeconds: totalActiveSeconds,
+                                        avgSecondsPerQ: avgSecondsPerQ,
+                                        wrongQuestions: wrongPartList
+                                    })), 4000, 'Timeout lưu exam_history TSA');
+                                } catch (err) {
+                                    console.error("Lỗi khi lưu exam_history phần thi TSA:", err);
+                                }
+                            }
+                            currentSession.isSyncedToCloud = !!syncResult.cloudSynced;
+                            if (syncResult.cloudSynced) {
+                                showSyncToast('synced', 'Đã lưu & đồng bộ lên đám mây', `${partMeta.shortTitle || 'Phần ' + (pIdx + 1)}: ${correctCount}/${totalQ} câu đúng.`);
+                            } else {
+                                showSyncToast('local-only', 'Đã lưu trên máy (chưa đồng bộ được)', 'Kết quả phần thi đã lưu vào bộ nhớ máy và sẽ tự đồng bộ khi có mạng.');
+                            }
+                        }
+                        saveTsaMockSession();
+                        clearActiveExamSession();
+                        openTsaMockLobby(examKey);
+                        return;
+                    }
+
+                    // Đã hoàn thành cả 3 phần: Tổng hợp, lưu lịch sử và mở màn hình Tổng kết
+                    const completedAt = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} · ${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()}`;
+                    const allParts = activeTsaMockSession.partResults;
+
+                    let combinedTotalQ = 0;
+                    let combinedCorrect = 0;
+                    let combinedTotalSec = 0;
+                    const flatQuestions = [];
+                    const flatAnswers = {};
+                    const flatBookmarks = {};
+                    const flatScoreCard = {};
+                    const flatTimeSpent = {};
+                    const flatWrongQs = [];
+
+                    allParts.forEach(pr => {
+                        if (!pr) return;
+                        combinedTotalQ += (pr.totalQ || 0);
+                        combinedCorrect += (pr.correctCount || 0);
+                        combinedTotalSec += (pr.totalActiveSeconds || 0);
+                        const baseOffset = flatQuestions.length;
+                        (pr.questions || []).forEach((qItem, localIdx) => {
+                            const globalIdx = baseOffset + localIdx;
+                            flatQuestions.push(qItem);
+                            if (pr.answers && pr.answers[localIdx] !== undefined) flatAnswers[globalIdx] = pr.answers[localIdx];
+                            if (pr.bookmarks && pr.bookmarks[localIdx]) flatBookmarks[globalIdx] = true;
+                            if (pr.scoreCard && pr.scoreCard[localIdx] !== undefined) flatScoreCard[globalIdx] = pr.scoreCard[localIdx];
+                            if (pr.timeSpent && pr.timeSpent[localIdx] !== undefined) flatTimeSpent[globalIdx] = pr.timeSpent[localIdx];
+                            if (!flatScoreCard[globalIdx]) flatWrongQs.push(globalIdx);
+                        });
+                    });
+
+                    const combinedScoreVal = combinedTotalQ > 0 ? ((combinedCorrect / combinedTotalQ) * 10).toFixed(2) : '0.00';
+                    const combinedAvgSec = combinedTotalQ > 0 ? Math.round(combinedTotalSec / combinedTotalQ) : 0;
+
+                    const summaryRecord = {
+                        id: `${activeTsaMockSession.runId}_full`,
+                        tsaMockRunId: activeTsaMockSession.runId,
+                        isTsaFullMock: true,
+                        examKey: examKey,
+                        title: (data && data.title) || activeTsaMockSession.title || 'Đề Thi Thử TSA',
+                        date: dateStrShort,
+                        completedAt: completedAt,
+                        timestamp: Date.now(),
+                        score: combinedScoreVal,
+                        correctCount: combinedCorrect,
+                        totalQ: combinedTotalQ,
+                        partResults: allParts,
+                        wrongQs: flatWrongQs,
+                        bookmarks: flatBookmarks,
+                        questions: flatQuestions,
+                        answers: flatAnswers,
+                        scoreCard: flatScoreCard,
+                        timeSpent: flatTimeSpent,
+                        totalActiveSeconds: combinedTotalSec,
+                        avgSecondsPerQ: combinedAvgSec
+                    };
+
+                    if (!currentSession.isSaved) {
+                        data.history = Array.isArray(data.history)
+                            ? data.history.filter(item => item && item.id !== summaryRecord.id && !(item.isTsaPartAttempt && item.tsaMockRunId === activeTsaMockSession.runId))
+                            : [];
+                        data.history.unshift(summaryRecord);
+                        currentSession.isSaved = true;
+                        currentSession.savedHistoryId = summaryRecord.id;
+
+                        const syncResult = await saveToDB(examKey, data);
+
+                        const answeredFlatCount = Object.keys(flatAnswers).length;
+                        const isEligibleForAi = (combinedTotalQ > 0 && (answeredFlatCount / combinedTotalQ) >= 0.2);
+                        const wrongQuestionsList = flatWrongQs.map(qIdx =>
+                            buildWrongQuestionRecord(flatQuestions[qIdx] || {}, qIdx, flatAnswers[qIdx], flatTimeSpent[qIdx] || 0)
+                        );
+
+                        if (canWriteToCloud()) {
+                            try {
+                                await withTimeout(cloudDB.ref('exam_history/tsa').push(sanitizeForFirebase({
+                                    timestamp: summaryRecord.timestamp,
+                                    dateStr: dateStrShort,
+                                    examId: examKey,
+                                    examTitle: summaryRecord.title,
+                                    subject: 'tsa',
+                                    score: parseFloat(combinedScoreVal),
+                                    correctCount: combinedCorrect,
+                                    total: combinedTotalQ,
+                                    answeredCount: answeredFlatCount,
+                                    isEligibleForAi: isEligibleForAi,
+                                    timeSpent: flatTimeSpent,
+                                    totalActiveSeconds: combinedTotalSec,
+                                    avgSecondsPerQ: combinedAvgSec,
+                                    wrongQuestions: wrongQuestionsList
+                                })), 4000, 'Timeout lưu exam_history TSA');
+                            } catch (err) {
+                                console.error("Lỗi khi lưu exam_history TSA:", err);
+                            }
+                        }
+
+                        currentSession.isSyncedToCloud = !!syncResult.cloudSynced;
+                        if (syncResult.cloudSynced) {
+                            showSyncToast('synced', 'Đã lưu & đồng bộ lên đám mây', `Hoàn thành TSA: ${combinedCorrect}/${combinedTotalQ} câu đúng.`);
+                        } else {
+                            showSyncToast('local-only', 'Đã lưu trên máy (chưa đồng bộ được)', 'Kết quả bài thi TSA đã lưu vào bộ nhớ máy và sẽ tự đồng bộ khi có mạng.');
+                        }
+                    }
+
+                    clearTsaMockSession();
                     clearActiveExamSession();
-                    openTsaMockLobby(examKey);
+                    openTsaSummaryScreen(summaryRecord);
                     return;
                 }
 
-                // Đã hoàn thành cả 3 phần: Tổng hợp, lưu lịch sử và mở màn hình Tổng kết
-                const now = new Date();
-                const completedAt = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} · ${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()}`;
-                const dateStrShort = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} ${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}`;
-                const allParts = activeTsaMockSession.partResults;
+                if (currentSession.mode !== 'review' && !currentSession.isSaved) {
+                    const now = new Date();
+                    const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} ${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}`;
 
-                let combinedTotalQ = 0;
-                let combinedCorrect = 0;
-                let combinedTotalSec = 0;
-                const flatQuestions = [];
-                const flatAnswers = {};
-                const flatBookmarks = {};
-                const flatScoreCard = {};
-                const flatTimeSpent = {};
-                const flatWrongQs = [];
-
-                allParts.forEach(pr => {
-                    if (!pr) return;
-                    combinedTotalQ += (pr.totalQ || 0);
-                    combinedCorrect += (pr.correctCount || 0);
-                    combinedTotalSec += (pr.totalActiveSeconds || 0);
-                    const baseOffset = flatQuestions.length;
-                    (pr.questions || []).forEach((qItem, localIdx) => {
-                        const globalIdx = baseOffset + localIdx;
-                        flatQuestions.push(qItem);
-                        if (pr.answers && pr.answers[localIdx] !== undefined) flatAnswers[globalIdx] = pr.answers[localIdx];
-                        if (pr.bookmarks && pr.bookmarks[localIdx]) flatBookmarks[globalIdx] = true;
-                        if (pr.scoreCard && pr.scoreCard[localIdx] !== undefined) flatScoreCard[globalIdx] = pr.scoreCard[localIdx];
-                        if (pr.timeSpent && pr.timeSpent[localIdx] !== undefined) flatTimeSpent[globalIdx] = pr.timeSpent[localIdx];
-                        if (!flatScoreCard[globalIdx]) flatWrongQs.push(globalIdx);
-                    });
-                });
-
-                const combinedScoreVal = combinedTotalQ > 0 ? ((combinedCorrect / combinedTotalQ) * 10).toFixed(2) : '0.00';
-                const combinedAvgSec = combinedTotalQ > 0 ? Math.round(combinedTotalSec / combinedTotalQ) : 0;
-
-                const summaryRecord = {
-                    isTsaFullMock: true,
-                    examKey: examKey,
-                    title: (data && data.title) || activeTsaMockSession.title || 'Đề Thi Thử TSA',
-                    date: dateStrShort,
-                    completedAt: completedAt,
-                    timestamp: Date.now(),
-                    score: combinedScoreVal,
-                    correctCount: combinedCorrect,
-                    totalQ: combinedTotalQ,
-                    partResults: allParts,
-                    wrongQs: flatWrongQs,
-                    bookmarks: flatBookmarks,
-                    questions: flatQuestions,
-                    answers: flatAnswers,
-                    scoreCard: flatScoreCard,
-                    timeSpent: flatTimeSpent,
-                    totalActiveSeconds: combinedTotalSec,
-                    avgSecondsPerQ: combinedAvgSec,
-                    exam_tactics: "",
-                    exam_performance: "",
-                    question_breakdown: {}
-                };
-
-                if (data) {
-                    data.history = data.history || [];
-                    data.history.unshift(summaryRecord);
-                    await saveToDB(examKey, data);
-                }
-
-                const answeredFlatCount = Object.keys(flatAnswers).length;
-                const isEligibleForAi = (combinedTotalQ > 0 && (answeredFlatCount / combinedTotalQ) >= 0.2);
-                const wrongQuestionsList = flatWrongQs.map(qIdx =>
-                    buildWrongQuestionRecord(flatQuestions[qIdx] || {}, qIdx, flatAnswers[qIdx], flatTimeSpent[qIdx] || 0)
-                );
-
-                if (canWriteToCloud()) {
-                    try {
-                        await cloudDB.ref('exam_history/tsa').push({
-                            timestamp: summaryRecord.timestamp,
-                            dateStr: dateStrShort,
-                            examId: examKey,
-                            examTitle: summaryRecord.title,
-                            subject: 'tsa',
-                            score: parseFloat(combinedScoreVal),
-                            correctCount: combinedCorrect,
-                            total: combinedTotalQ,
-                            answeredCount: answeredFlatCount,
-                            isEligibleForAi: isEligibleForAi,
-                            timeSpent: flatTimeSpent,
-                            totalActiveSeconds: combinedTotalSec,
-                            avgSecondsPerQ: combinedAvgSec,
-                            wrongQuestions: wrongQuestionsList
-                        });
-                    } catch (err) {
-                        console.error("Lỗi khi lưu exam_history TSA:", err);
+                    const historyId = generateHistoryId();
+                    const newHistoryEntry = {
+                        id: historyId,
+                        timestamp: Date.now(),
+                        date: timeStr,
+                        score: finalScoreVal,
+                        correctCount: correctCount,
+                        totalQ: totalQ,
+                        wrongQs: wrongQs,
+                        bookmarks: { ...(currentSession.bookmarks || {}) },
+                        questions: [ ...(currentSession.questions || []) ],
+                        answers: { ...(currentSession.answers || {}) },
+                        scoreCard: { ...(currentSession.scoreCard || {}) },
+                        timeSpent: timeSpentMap,
+                        totalActiveSeconds: totalActiveSeconds,
+                        avgSecondsPerQ: avgSecondsPerQ
+                    };
+                    if (currentSession.tsaPartTitle) {
+                        newHistoryEntry.partTitle = currentSession.tsaPartTitle;
                     }
-                }
 
-                clearTsaMockSession();
-                clearActiveExamSession();
-                openTsaSummaryScreen(summaryRecord);
-                return;
-            }
+                    const examKey = currentSession.subjectKey;
+                    let syncResult = { localSaved: false, cloudSynced: false, cloudError: 'missing_subject_key' };
+                    if (examKey) {
+                        const subData = library[examKey] || {
+                            id: examKey,
+                            title: currentSession.title || 'Đề thi',
+                            subject: currentSession.subject || 'other',
+                            questions: [...(currentSession.questions || [])],
+                            history: []
+                        };
+                        subData.history = Array.isArray(subData.history) ? subData.history.filter(item => item && item.id !== historyId) : [];
+                        subData.history.unshift(newHistoryEntry);
+                        currentSession.isSaved = true;
+                        currentSession.savedHistoryId = historyId;
+                        syncResult = await saveToDB(examKey, subData);
+                    }
 
-            if (currentSession.mode !== 'review') {
-                const now = new Date();
-                const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} ${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}`;
-                
-                // 1. Lưu vào thư viện đề thi cục bộ & Cloud như cũ (kèm telemetry timeSpent)
-                if (library[currentSession.subjectKey]) {
-                    const subData = library[currentSession.subjectKey];
-                    subData.history = subData.history || [];
-                    subData.history.unshift({
-                        date: timeStr, 
-                        score: finalScoreVal, 
-                        correctCount: correctCount, 
-                        totalQ: totalQ, 
-                        partTitle: currentSession.tsaPartTitle || undefined,
-                        wrongQs: wrongQs, 
-                        bookmarks: { ...currentSession.bookmarks },
-                        questions: [ ...currentSession.questions ], 
-                        answers: { ...currentSession.answers }, 
-                        scoreCard: { ...currentSession.scoreCard },
+                    const answeredCount = Object.keys(currentSession.answers || {}).length;
+                    const isEligibleForAi = (totalQ > 0 && (answeredCount / totalQ) >= 0.2);
+                    const examSub = (currentSession.subject ? currentSession.subject.toLowerCase() : 'other');
+
+                    const wrongQuestionsList = wrongQs.map(qIdx =>
+                        buildWrongQuestionRecord(currentSession.questions[qIdx] || {}, qIdx, currentSession.answers[qIdx], timeSpentMap[qIdx] || 0)
+                    );
+
+                    const historyRecord = sanitizeForFirebase({
+                        timestamp: newHistoryEntry.timestamp,
+                        dateStr: timeStr,
+                        examId: examKey || '',
+                        examTitle: currentSession.title || 'Đề thi',
+                        subject: examSub,
+                        score: parseFloat(finalScoreVal),
+                        correctCount: correctCount,
+                        total: totalQ,
+                        answeredCount: answeredCount,
+                        isEligibleForAi: isEligibleForAi,
                         timeSpent: timeSpentMap,
                         totalActiveSeconds: totalActiveSeconds,
                         avgSecondsPerQ: avgSecondsPerQ,
-                        exam_tactics: "",
-                        exam_performance: "",
-                        question_breakdown: {}
+                        wrongQuestions: wrongQuestionsList
                     });
-                    await saveToDB(currentSession.subjectKey, subData);
-                }
 
-                // 2. Lưu vào node exam_history theo cấu trúc mới
-                const answeredCount = Object.keys(currentSession.answers || {}).length;
-                const isEligibleForAi = (totalQ > 0 && (answeredCount / totalQ) >= 0.2);
-                const examSub = (currentSession.subject ? currentSession.subject.toLowerCase() : 'other');
+                    if (canWriteToCloud() && examSub) {
+                        try {
+                            const pushRef = await withTimeout(cloudDB.ref(`exam_history/${examSub}`).push(historyRecord), 4000, 'Timeout lưu exam_history');
+                            currentSession.lastHistoryPushKey = pushRef && pushRef.key ? pushRef.key : null;
+                        } catch (err) {
+                            console.error("Lỗi khi lưu exam_history:", err);
+                        }
+                    }
 
-                const wrongQuestionsList = wrongQs.map(qIdx =>
-                    buildWrongQuestionRecord(currentSession.questions[qIdx] || {}, qIdx, currentSession.answers[qIdx], timeSpentMap[qIdx] || 0)
-                );
-
-                const historyRecord = {
-                    timestamp: Date.now(),
-                    dateStr: timeStr,
-                    examId: currentSession.subjectKey || '',
-                    examTitle: currentSession.title || 'Đề thi',
-                    subject: examSub,
-                    score: parseFloat(finalScoreVal),
-                    correctCount: correctCount,
-                    total: totalQ,
-                    answeredCount: answeredCount,
-                    isEligibleForAi: isEligibleForAi,
-                    timeSpent: timeSpentMap,
-                    totalActiveSeconds: totalActiveSeconds,
-                    avgSecondsPerQ: avgSecondsPerQ,
-                    wrongQuestions: wrongQuestionsList
-                };
-
-                if (canWriteToCloud() && examSub) {
-                    try {
-                        const pushRef = await cloudDB.ref(`exam_history/${examSub}`).push(historyRecord);
-                        currentSession.lastHistoryPushKey = pushRef.key;
-                    } catch (err) {
-                        console.error("Lỗi khi lưu exam_history:", err);
+                    currentSession.isSyncedToCloud = !!syncResult.cloudSynced;
+                    if (syncResult.cloudSynced) {
+                        showSyncToast('synced', 'Đã lưu & đồng bộ lên đám mây', `Điểm: ${finalScoreVal} (${correctCount}/${totalQ} câu đúng).`);
+                    } else {
+                        showSyncToast('local-only', 'Đã lưu trên máy (chưa đồng bộ được)', 'Bài làm đã được lưu an toàn trên máy và sẽ tự đồng bộ khi có mạng.');
                     }
                 }
+
+                document.getElementById('timer-submit-area').style.display = 'none';
+                const scoreArea = document.getElementById('score-result-area');
+                setScoreAreaHtml(fullScoreHtml); 
+                scoreArea.style.display = 'block';
+
+                // Tự động bung bảng điều hướng lên nếu đang bị thu xuống đáy để người dùng nhìn thấy điểm số và danh sách câu sai
+                if (navDockCollapsed) {
+                    toggleNavDock(false);
+                }
+
+                renderNavGrid(); 
+                renderQuestion();
+                saveActiveExamSession();
+            } finally {
+                currentSession.isSubmitting = false;
             }
-
-            document.getElementById('timer-submit-area').style.display = 'none';
-            const scoreArea = document.getElementById('score-result-area');
-            setScoreAreaHtml(fullScoreHtml); 
-            scoreArea.style.display = 'block';
-
-            // Tự động bung bảng điều hướng lên nếu đang bị thu xuống đáy để người dùng nhìn thấy điểm số và danh sách câu sai
-            if (navDockCollapsed) {
-                toggleNavDock(false);
-            }
-
-            renderNavGrid(); 
-            renderQuestion();
-            saveActiveExamSession();
         }
 
         // --- SỬA ĐỀ VÀ ĐÁP ÁN TRỰC TIẾP ---
@@ -9138,35 +9848,38 @@
                     scoreArea.style.display = 'block';
                 }
 
-                // Cập nhật lại bản ghi lịch sử mới nhất của đề này trong library
-                if (library[currentSession.subjectKey] && library[currentSession.subjectKey].history && library[currentSession.subjectKey].history.length > 0) {
+                // Cập nhật lại bản ghi lịch sử tương ứng của đề này trong library
+                if (library[currentSession.subjectKey] && Array.isArray(library[currentSession.subjectKey].history) && library[currentSession.subjectKey].history.length > 0) {
                     const subData = library[currentSession.subjectKey];
-                    const latestH = subData.history[0];
-                    latestH.score = scoreResult.finalScoreVal;
-                    latestH.correctCount = scoreResult.correctCount;
-                    latestH.wrongQs = scoreResult.wrongQs;
-                    latestH.scoreCard = { ...currentSession.scoreCard };
-                    latestH.questions = [...currentSession.questions];
-                    await saveToDB(currentSession.subjectKey, subData);
+                    const targetHist = (currentSession.savedHistoryId && subData.history.find(h => h && h.id === currentSession.savedHistoryId)) || subData.history[0];
+                    if (targetHist) {
+                        targetHist.score = scoreResult.finalScoreVal;
+                        targetHist.correctCount = scoreResult.correctCount;
+                        targetHist.wrongQs = scoreResult.wrongQs;
+                        targetHist.scoreCard = { ...currentSession.scoreCard };
+                        targetHist.questions = [...currentSession.questions];
+                        targetHist.updatedAt = Date.now();
+                        await saveToDB(currentSession.subjectKey, subData);
+                    }
                 }
 
                 // Cập nhật lại Firebase exam_history
                 const examSub = currentSession.subject ? currentSession.subject.toLowerCase() : 'other';
                 const timeSpentMap = { ...(currentSession.questionTimeSpent || {}) };
-                const wrongQuestionsList = scoreResult.wrongQs.map(qIdx =>
+                const wrongQuestionsList = sanitizeForFirebase(scoreResult.wrongQs.map(qIdx =>
                     buildWrongQuestionRecord(currentSession.questions[qIdx] || {}, qIdx, currentSession.answers[qIdx], timeSpentMap[qIdx] || 0)
-                );
+                ));
 
                 if (canWriteToCloud() && examSub) {
                     try {
                         if (currentSession.lastHistoryPushKey) {
-                            await cloudDB.ref(`exam_history/${examSub}/${currentSession.lastHistoryPushKey}`).update({
+                            await withTimeout(cloudDB.ref(`exam_history/${examSub}/${currentSession.lastHistoryPushKey}`).update({
                                 score: parseFloat(scoreResult.finalScoreVal),
                                 correctCount: scoreResult.correctCount,
                                 wrongQuestions: wrongQuestionsList
-                            });
+                            }), 4000, 'Timeout cập nhật exam_history');
                         } else {
-                            const snap = await cloudDB.ref(`exam_history/${examSub}`).orderByChild('examId').equalTo(currentSession.subjectKey || '').limitToLast(1).once('value');
+                            const snap = await withTimeout(cloudDB.ref(`exam_history/${examSub}`).orderByChild('examId').equalTo(currentSession.subjectKey || '').limitToLast(1).once('value'), 4000, 'Timeout đọc exam_history');
                             if (snap.exists()) {
                                 snap.forEach(child => {
                                     child.ref.update({
@@ -9294,7 +10007,16 @@
             const hasAuthorizedAccess = (!window.isGuestMode && sessionStorage.getItem('bntz_pin_authorized') === 'true') || 
                                         (window.isGuestMode && sessionStorage.getItem('bntz_guest_mode') === 'true');
 
-            try { library = await getAllFromDB(); } catch {}
+            let localDb = {};
+            try { localDb = await getAllFromDB(); } catch {}
+            if (!window.isGuestMode) {
+                const { mergedLibrary } = mergeLibraryWithLocalSources(localDb, library || {});
+                library = hydrateLibraryFromLocalHistory(mergedLibrary);
+                window.library = library;
+            } else if (Object.keys(library || {}).length === 0) {
+                library = localDb;
+                window.library = library;
+            }
             if (hasAuthorizedAccess) {
                 // Chống văng về trang chủ khi F5: Kiểm tra session bài thi đang làm dở
                 try {
