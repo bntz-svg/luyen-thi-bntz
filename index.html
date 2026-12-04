@@ -4182,7 +4182,11 @@
         // --- 1. KHỞI TẠO FIREBASE CLOUD SYNC, AUTHENTICATION & GUEST MODE ---
         window.isGuestMode = false;
         const dbName = "TSA_Library_Database_V7"; 
+        const DB_VERSION = 2;
         const storeName = "library";
+        const HISTORY_STORE_NAME = "history";
+        const DRAFTS_STORE_NAME = "drafts";
+        const META_STORE_NAME = "meta";
         const subjectMap = { 
             "toan": "TOÁN", 
             "ly": "LÝ", 
@@ -4197,6 +4201,9 @@
         };
         let cachedExamHistory = {};
         let cachedDrafts = {};
+        let cachedLocalHistoryMap = {};
+        let cachedTsaMockSession = null;
+        let localStoresReadyPromise = null;
         let guestDrafts = {};
         window.guestDrafts = guestDrafts;
 
@@ -4204,6 +4211,11 @@
         let isCloudActive = false;
         let isFirebaseConnected = false;
         let cloudListenersInitialized = false;
+        let lastDraftsSnapshotJson = null;
+        let lastExamHistorySnapshotJson = null;
+        let lastGuestAccessSnapshotJson = null;
+        let draftsSyncTimer = null;
+        let cloudUiRenderTimer = null;
         let syncToastTimer = null;
 
         function hideSyncToast() {
@@ -4432,6 +4444,28 @@
 
         
 
+        let pendingCloudUiFullRefresh = false;
+        function scheduleCloudUiRefresh(fullRefresh = false) {
+            if (fullRefresh) pendingCloudUiFullRefresh = true;
+            if (cloudUiRenderTimer) clearTimeout(cloudUiRenderTimer);
+            cloudUiRenderTimer = setTimeout(() => {
+                cloudUiRenderTimer = null;
+                const doFull = pendingCloudUiFullRefresh;
+                pendingCloudUiFullRefresh = false;
+
+                if (doFull && ((document.getElementById('home-view') && document.getElementById('home-view').style.display !== 'none') || (document.getElementById('portal-view') && document.getElementById('portal-view').style.display !== 'none'))) {
+                    renderHomeStats();
+                }
+                if (document.getElementById('dashboard-view') && document.getElementById('dashboard-view').style.display !== 'none') {
+                    renderDashboardGrid();
+                }
+                if (activeDetailKey && library[activeDetailKey] && document.getElementById('detail-view-panel') && document.getElementById('detail-view-panel').style.display !== 'none') {
+                    if (doFull) openDetailView(activeDetailKey);
+                    else renderDetailDraftBanner(activeDetailKey);
+                }
+            }, 120);
+        }
+
         // --- CÁC HÀM LẮNG NGHE REALTIME DATABASE (CHỈ CHẠY KHI ĐÃ ĐĂNG NHẬP ADMIN) ---
         function initCloudListeners() {
             if (window.isGuestMode || !cloudDB || cloudListenersInitialized) return;
@@ -4444,11 +4478,24 @@
                 // 1. Kéo dữ liệu thư viện 1 lần duy nhất (once) và gộp (merge) với dữ liệu cục bộ để không ghi đè ngược bài mới
                 cloudDB.ref('library').once('value').then(async (snapshot) => {
                     if (window.isGuestMode) return;
+                    await ensureLocalStoresReady();
                     const cloudData = snapshot.val() || {};
                     let localDb = {};
                     try { localDb = await getAllFromDB(); } catch (dbReadErr) {}
                     const { mergedLibrary: localCombined } = mergeLibraryWithLocalSources(localDb, library || {});
                     const { mergedLibrary, keysNeedingCloudPush } = mergeLibraryWithLocalSources(localCombined, cloudData);
+
+                    for (const [k, v] of Object.entries(mergedLibrary)) {
+                        if (!v || typeof v !== 'object') continue;
+                        if (Array.isArray(v.history)) {
+                            v.history = v.history.map(item => slimHistoryEntryForStorage(v, item)).filter(Boolean);
+                        }
+                        if (v.draft && typeof v.draft === 'object') {
+                            v.draft = slimDraftPayloadForStorage(v, v.draft);
+                        }
+                        cachedLocalHistoryMap[k] = Array.isArray(v.history) ? v.history : [];
+                    }
+
                     library = mergedLibrary;
                     window.library = library;
                     const deletedExams = loadDeletedExamKeys();
@@ -4457,10 +4504,18 @@
                         if (db) {
                             await new Promise((resolve) => {
                                 try {
-                                    const tx = db.transaction(storeName, "readwrite");
-                                    const store = tx.objectStore(storeName);
-                                    for (const delKey of deletedExams) { store.delete(delKey); }
-                                    for (const [k, v] of Object.entries(library)) { store.put({ id: k, data: v }); }
+                                    const tx = db.transaction([storeName, HISTORY_STORE_NAME], "readwrite");
+                                    const libStore = tx.objectStore(storeName);
+                                    const histStore = tx.objectStore(HISTORY_STORE_NAME);
+                                    for (const delKey of deletedExams) {
+                                        libStore.delete(delKey);
+                                        histStore.delete(delKey);
+                                        delete cachedLocalHistoryMap[delKey];
+                                    }
+                                    for (const [k, v] of Object.entries(library)) {
+                                        libStore.put({ id: k, data: v });
+                                        histStore.put({ id: k, history: Array.isArray(v.history) ? v.history : [] });
+                                    }
                                     tx.oncomplete = () => resolve();
                                     tx.onerror = () => resolve();
                                 } catch (txErr) { resolve(); }
@@ -4468,9 +4523,6 @@
                         }
                     } catch (dbErr) {
                         console.warn("Lỗi lưu IndexedDB từ Firebase:", dbErr);
-                    }
-                    for (const [k, v] of Object.entries(library)) {
-                        saveExamHistoryToLocalStorage(k, (v && Array.isArray(v.history)) ? v.history : []);
                     }
                     keysNeedingCloudPush.forEach(k => markExamPendingCloudSync(k));
                     if (keysNeedingCloudPush.length > 0 || loadPendingCloudSyncKeys().length > 0) {
@@ -4483,32 +4535,45 @@
                         badge.style.background = "#d1fae5";
                         badge.style.color = "#065f46";
                     }
-                    if ((document.getElementById('home-view') && document.getElementById('home-view').style.display !== 'none') || (document.getElementById('portal-view') && document.getElementById('portal-view').style.display !== 'none')) renderHomeStats();
-                    if (document.getElementById('dashboard-view') && document.getElementById('dashboard-view').style.display !== 'none') renderDashboardGrid();
-                    if (activeDetailKey && library[activeDetailKey] && document.getElementById('detail-view-panel') && document.getElementById('detail-view-panel').style.display !== 'none') openDetailView(activeDetailKey);
+                    scheduleCloudUiRefresh(true);
                 }).catch((error) => {
                     console.error("Lỗi Realtime Database (library once):", error);
                 });
 
-                // 2. Lắng nghe realtime dữ liệu Lịch sử làm bài
+                // 2. Lắng nghe realtime dữ liệu Lịch sử làm bài (chống ghi/render lặp nếu không đổi)
                 cloudDB.ref('exam_history').on('value', (snapshot) => {
                     if (window.isGuestMode) return;
-                    cachedExamHistory = snapshot.val() || {};
+                    const raw = snapshot.val() || {};
+                    let snapJson = null;
+                    try { snapJson = JSON.stringify(raw); } catch (e) {}
+                    if (snapJson !== null && snapJson === lastExamHistorySnapshotJson) return;
+                    lastExamHistorySnapshotJson = snapJson;
+                    cachedExamHistory = raw;
                 }, (error) => {
                     console.error("Lỗi Realtime Database (exam_history):", error);
                 });
 
-                // 4. Lắng nghe realtime dữ liệu Bản nháp đang làm dở (drafts)
+                // 4. Lắng nghe realtime dữ liệu Bản nháp đang làm dở (drafts) — diff & debounce
                 cloudDB.ref('drafts').on('value', (snapshot) => {
                     if (window.isGuestMode) return;
-                    cachedDrafts = snapshot.val() || {};
-                    persistLocalDrafts(cachedDrafts);
-                    if (document.getElementById('dashboard-view') && document.getElementById('dashboard-view').style.display !== 'none') {
-                        renderDashboardGrid();
-                        if (activeDetailKey && library[activeDetailKey] && document.getElementById('detail-view-panel') && document.getElementById('detail-view-panel').style.display !== 'none') {
-                            renderDetailDraftBanner(activeDetailKey);
-                        }
+                    const raw = snapshot.val() || {};
+                    const slimmedDrafts = {};
+                    for (const [k, d] of Object.entries(raw)) {
+                        if (!d || typeof d !== 'object') continue;
+                        slimmedDrafts[k] = library[k] ? slimDraftPayloadForStorage(library[k], d) : d;
                     }
+                    let snapJson = null;
+                    try { snapJson = JSON.stringify(slimmedDrafts); } catch (e) {}
+                    if (snapJson !== null && snapJson === lastDraftsSnapshotJson) return;
+                    lastDraftsSnapshotJson = snapJson;
+                    cachedDrafts = slimmedDrafts;
+
+                    if (draftsSyncTimer) clearTimeout(draftsSyncTimer);
+                    draftsSyncTimer = setTimeout(() => {
+                        draftsSyncTimer = null;
+                        persistLocalDrafts(cachedDrafts);
+                        scheduleCloudUiRefresh(false);
+                    }, 150);
                 }, (error) => {
                     console.error("Lỗi Realtime Database (drafts):", error);
                 });
@@ -4517,6 +4582,10 @@
                 cloudDB.ref('guest_access').on('value', (snapshot) => {
                     const data = snapshot.val();
                     if (data && typeof data === 'object') {
+                        let snapJson = null;
+                        try { snapJson = JSON.stringify(data); } catch (e) {}
+                        if (snapJson !== null && snapJson === lastGuestAccessSnapshotJson) return;
+                        lastGuestAccessSnapshotJson = snapJson;
                         for (const [sub, allowed] of Object.entries(data)) {
                             const normSub = normalizeSubjectCode(sub);
                             guestAccessMap[normSub] = (allowed === true || allowed === 'true');
@@ -4542,6 +4611,12 @@
                     cloudDB.ref('guest_access').off();
                 } catch(e) {}
             }
+            if (draftsSyncTimer) { clearTimeout(draftsSyncTimer); draftsSyncTimer = null; }
+            if (cloudUiRenderTimer) { clearTimeout(cloudUiRenderTimer); cloudUiRenderTimer = null; }
+            pendingCloudUiFullRefresh = false;
+            lastDraftsSnapshotJson = null;
+            lastExamHistorySnapshotJson = null;
+            lastGuestAccessSnapshotJson = null;
             cloudListenersInitialized = false;
             isCloudActive = false;
             if (window.isGuestMode) {
@@ -4698,6 +4773,7 @@
                     await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
                     await firebase.auth().signInWithEmailAndPassword('admin@bntz.com', entered);
                 }
+                await ensureLocalStoresReady();
                 let localDb = {};
                 try { localDb = await getAllFromDB(); } catch (dbErr) {}
                 const { mergedLibrary } = mergeLibraryWithLocalSources(localDb, library || {});
@@ -4714,8 +4790,9 @@
                     lockScreen.classList.add('fade-out');
                     setTimeout(() => { lockScreen.style.display = 'none'; }, 350);
                 }
-                cloudListenersInitialized = false;
-                initCloudListeners();
+                if (!cloudListenersInitialized) {
+                    initCloudListeners();
+                }
             } catch (err) {
                 sessionStorage.removeItem('bntz_pin_authorized');
                 console.error("Lỗi xác thực PIN / Firebase Auth:", err);
@@ -4786,36 +4863,25 @@
 
         checkPinLockStatus();
 
-        // Cache cho Lịch sử thi và Bản nháp (Drafts)
+        // Cache & Kho lưu trữ IndexedDB cho Lịch sử thi và Bản nháp (Drafts)
         const LOCAL_DRAFTS_STORAGE_KEY = 'bntz_exam_drafts';
 
-        function loadLocalDrafts() {
-            // unblocked guest read
-            try {
-                const raw = localStorage.getItem(LOCAL_DRAFTS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') {
-                        cachedDrafts = parsed;
-                        return parsed;
-                    }
-                }
-            } catch (e) {
-                console.warn("Lỗi đọc localStorage drafts:", e);
-            }
+        async function loadLocalDrafts() {
+            await ensureLocalStoresReady();
             return cachedDrafts;
         }
 
-        function persistLocalDrafts(draftsObj) {
+        async function persistLocalDrafts(draftsObj) {
             if (window.isGuestMode) return;
-            try {
-                localStorage.setItem(LOCAL_DRAFTS_STORAGE_KEY, JSON.stringify(draftsObj || {}));
-            } catch (e) {
-                console.warn("Lỗi lưu localStorage drafts:", e);
+            const input = (draftsObj && typeof draftsObj === 'object') ? draftsObj : {};
+            const slimmed = {};
+            for (const [k, d] of Object.entries(input)) {
+                if (!d || typeof d !== 'object') continue;
+                slimmed[k] = (typeof library !== 'undefined' && library[k]) ? slimDraftPayloadForStorage(library[k], d) : d;
             }
+            cachedDrafts = slimmed;
+            await idbReplaceAllInStore(DRAFTS_STORE_NAME, slimmed, 'draft');
         }
-
-        loadLocalDrafts();
 
         function getExamDraft(examKey) {
             if (!examKey) return null;
@@ -4829,30 +4895,22 @@
 
         async function saveExamDraft(examKey, draftData) {
             if (!examKey || !draftData) return;
+            const slimDraft = slimDraftPayloadForStorage(library[examKey], draftData);
             if (window.isGuestMode) {
-                guestDrafts[examKey] = draftData;
+                guestDrafts[examKey] = slimDraft;
             } else {
-                cachedDrafts[examKey] = draftData;
-                persistLocalDrafts(cachedDrafts);
+                cachedDrafts[examKey] = slimDraft;
+                await idbPutOne(DRAFTS_STORE_NAME, { id: examKey, draft: slimDraft });
             }
 
             if (library[examKey]) {
-                library[examKey].draft = draftData;
-                try {
-                    const db = await openDB();
-                    if (db) {
-                        const tx = db.transaction(storeName, "readwrite");
-                        const store = tx.objectStore(storeName);
-                        store.put({ id: examKey, data: library[examKey] });
-                    }
-                } catch (err) {
-                    console.warn("Lỗi lưu draft vào IndexedDB:", err);
-                }
+                library[examKey].draft = slimDraft;
+                await idbPutOne(storeName, { id: examKey, data: library[examKey] });
             }
 
             if (canWriteToCloud()) {
                 try {
-                    await withTimeout(cloudDB.ref('drafts/' + examKey).set(sanitizeForFirebase(draftData)), 3500, 'Timeout lưu draft lên Cloud');
+                    await withTimeout(cloudDB.ref('drafts/' + examKey).set(sanitizeForFirebase(slimDraft)), 3500, 'Timeout lưu draft lên Cloud');
                 } catch (e) {
                     console.error("Lỗi đồng bộ draft lên Firebase:", e);
                 }
@@ -4865,21 +4923,12 @@
                 delete guestDrafts[examKey];
             } else {
                 delete cachedDrafts[examKey];
-                persistLocalDrafts(cachedDrafts);
+                await idbDeleteOne(DRAFTS_STORE_NAME, examKey);
             }
 
             if (library[examKey] && library[examKey].draft) {
                 delete library[examKey].draft;
-                try {
-                    const db = await openDB();
-                    if (db) {
-                        const tx = db.transaction(storeName, "readwrite");
-                        const store = tx.objectStore(storeName);
-                        store.put({ id: examKey, data: library[examKey] });
-                    }
-                } catch (err) {
-                    console.warn("Lỗi xóa draft trong IndexedDB:", err);
-                }
+                await idbPutOne(storeName, { id: examKey, data: library[examKey] });
             }
 
             if (canWriteToCloud()) {
@@ -4891,17 +4940,256 @@
             }
         }
 
+        function getQuestionMatchSignature(q) {
+            if (!q || typeof q !== 'object') return '';
+            const type = (q.type || '').trim();
+            const text = String(q.text || '').trim();
+            const ctx = String(q.context || '').trim().slice(0, 120);
+            return `${type}|${text}|${ctx}`;
+        }
+
+        function getQuestionPoolForRecord(examData, record) {
+            if (!examData || typeof examData !== 'object') return [];
+            const parts = Array.isArray(examData.tsaParts) ? examData.tsaParts : null;
+            if (parts && record) {
+                if (record.partIndex !== undefined && record.partIndex !== null && parts[record.partIndex] && Array.isArray(parts[record.partIndex].questions)) {
+                    return parts[record.partIndex].questions;
+                }
+                if (record.partTitle) {
+                    const matched = parts.find(p => p && (p.title === record.partTitle || p.shortTitle === record.partTitle));
+                    if (matched && Array.isArray(matched.questions)) return matched.questions;
+                }
+            }
+            return Array.isArray(examData.questions) ? examData.questions : [];
+        }
+
+        function extractQuestionRefs(examData, qList, partIndex) {
+            const pool = getQuestionPoolForRecord(examData, { partIndex });
+            if (!Array.isArray(qList) || qList.length === 0 || !Array.isArray(pool) || pool.length === 0) {
+                return { matchedAll: false };
+            }
+            const idMap = new Map();
+            const sigMap = new Map();
+            pool.forEach((pq, idx) => {
+                if (!pq) return;
+                if (pq.id !== undefined && pq.id !== null) {
+                    const idKey = String(pq.id);
+                    if (!idMap.has(idKey)) idMap.set(idKey, []);
+                    idMap.get(idKey).push(idx);
+                }
+                const sig = getQuestionMatchSignature(pq);
+                if (!sigMap.has(sig)) sigMap.set(sig, []);
+                sigMap.get(sig).push(idx);
+            });
+
+            const used = new Set();
+            const indices = [];
+            for (let i = 0; i < qList.length; i++) {
+                const q = qList[i];
+                if (!q || typeof q !== 'object') return { matchedAll: false };
+                let foundIdx = -1;
+                const directIdx = pool.indexOf(q);
+                if (directIdx !== -1 && !used.has(directIdx)) {
+                    foundIdx = directIdx;
+                }
+                if (foundIdx === -1 && q.id !== undefined && q.id !== null) {
+                    const cands = idMap.get(String(q.id)) || [];
+                    const unused = cands.find(idx => !used.has(idx));
+                    foundIdx = unused !== undefined ? unused : (cands.length > 0 ? cands[0] : -1);
+                }
+                if (foundIdx === -1) {
+                    const cands = sigMap.get(getQuestionMatchSignature(q)) || [];
+                    const unused = cands.find(idx => !used.has(idx));
+                    foundIdx = unused !== undefined ? unused : (cands.length > 0 ? cands[0] : -1);
+                }
+                if (foundIdx === -1) return { matchedAll: false };
+                used.add(foundIdx);
+                indices.push(foundIdx);
+            }
+
+            const isFullPool = indices.length === pool.length && indices.every((v, i) => v === i);
+            return {
+                matchedAll: true,
+                isFullPool: isFullPool,
+                qIndices: isFullPool ? null : indices,
+                totalQ: qList.length
+            };
+        }
+
+        function resolveSessionQuestions(examData, record) {
+            if (!record || typeof record !== 'object') return [];
+            const pool = getQuestionPoolForRecord(examData, record);
+
+            if (Array.isArray(record.questions) && record.questions.length > 0) {
+                if (!pool || pool.length === 0) return record.questions;
+                const sigLookup = new Map();
+                pool.forEach((pq, idx) => {
+                    if (!pq) return;
+                    const sig = getQuestionMatchSignature(pq);
+                    if (!sigLookup.has(sig)) sigLookup.set(sig, pq);
+                });
+                return record.questions.map((q, idx) => {
+                    if (!q || typeof q !== 'object') return q;
+                    if ((q.image === '' || q.contextImage === '') || (!q.image && !q.contextImage)) {
+                        const fallback = (pool[idx] && getQuestionMatchSignature(pool[idx]) === getQuestionMatchSignature(q))
+                            ? pool[idx]
+                            : sigLookup.get(getQuestionMatchSignature(q));
+                        if (fallback && (fallback.image || fallback.contextImage)) {
+                            return {
+                                ...q,
+                                image: q.image || fallback.image || null,
+                                contextImage: q.contextImage || fallback.contextImage || null
+                            };
+                        }
+                    }
+                    return q;
+                });
+            }
+
+            if (record.isTsaFullMock && Array.isArray(record.partResults)) {
+                return record.partResults.reduce((acc, pr, idx) => {
+                    if (!pr) return acc;
+                    const pQs = resolveSessionQuestions(examData, { ...pr, partIndex: pr.partIndex !== undefined ? pr.partIndex : idx });
+                    return acc.concat(pQs);
+                }, []);
+            }
+
+            if (!pool || pool.length === 0) return [];
+            if (Array.isArray(record.qIndices) && record.qIndices.length > 0) {
+                return record.qIndices.map(i => pool[i]).filter(Boolean);
+            }
+            if (record.isFullPool || record.isFullExam || record.isFullPart) {
+                return [...pool];
+            }
+            const targetLen = typeof record.totalQ === 'number' ? record.totalQ : (typeof record.totalQuestions === 'number' ? record.totalQuestions : 0);
+            if (targetLen > 0 && targetLen < pool.length) {
+                return pool.slice(0, targetLen);
+            }
+            return [...pool];
+        }
+
+        function slimHistoryEntryForStorage(examData, entry) {
+            const copy = normalizeHistoryEntry(entry);
+            if (!copy) return null;
+
+            if (copy.isTsaFullMock && Array.isArray(copy.partResults)) {
+                let allPartsSlimmed = true;
+                copy.partResults = copy.partResults.map((pr, idx) => {
+                    if (!pr || typeof pr !== 'object') return pr;
+                    const pIdx = (pr.partIndex !== undefined && pr.partIndex !== null) ? pr.partIndex : idx;
+                    const prCopy = { ...pr, partIndex: pIdx };
+                    if (Array.isArray(prCopy.questions) && prCopy.questions.length > 0) {
+                        const refs = examData ? extractQuestionRefs(examData, prCopy.questions, pIdx) : { matchedAll: false };
+                        if (refs.matchedAll) {
+                            delete prCopy.questions;
+                            prCopy.schemaVersion = 2;
+                            prCopy.totalQ = prCopy.totalQ || refs.totalQ;
+                            if (refs.isFullPool) {
+                                prCopy.isFullPool = true;
+                                delete prCopy.qIndices;
+                            } else {
+                                prCopy.isFullPool = false;
+                                prCopy.qIndices = refs.qIndices;
+                            }
+                        } else {
+                            allPartsSlimmed = false;
+                        }
+                    } else {
+                        delete prCopy.questions;
+                    }
+                    return prCopy;
+                });
+                if (allPartsSlimmed || !Array.isArray(copy.questions) || copy.questions.length === 0) {
+                    delete copy.questions;
+                    copy.schemaVersion = 2;
+                }
+                return copy;
+            }
+
+            if (Array.isArray(copy.questions) && copy.questions.length > 0 && examData) {
+                const refs = extractQuestionRefs(examData, copy.questions, copy.partIndex);
+                if (refs.matchedAll) {
+                    delete copy.questions;
+                    copy.schemaVersion = 2;
+                    copy.totalQ = copy.totalQ || refs.totalQ;
+                    if (refs.isFullPool) {
+                        copy.isFullPool = true;
+                        delete copy.qIndices;
+                    } else {
+                        copy.isFullPool = false;
+                        copy.qIndices = refs.qIndices;
+                    }
+                }
+            } else if (Array.isArray(copy.questions) && copy.questions.length === 0) {
+                delete copy.questions;
+            }
+            return copy;
+        }
+
+        function slimDraftPayloadForStorage(examData, draft) {
+            if (!draft || typeof draft !== 'object') return draft;
+            const copy = { ...draft };
+            if (Array.isArray(copy.questions) && copy.questions.length > 0 && examData) {
+                const refs = extractQuestionRefs(examData, copy.questions, copy.partIndex);
+                if (refs.matchedAll) {
+                    delete copy.questions;
+                    copy.schemaVersion = 2;
+                    copy.totalQuestions = copy.totalQuestions || refs.totalQ;
+                    if (refs.isFullPool) {
+                        copy.isFullPool = true;
+                        delete copy.qIndices;
+                    } else {
+                        copy.isFullPool = false;
+                        copy.qIndices = refs.qIndices;
+                    }
+                }
+            } else if (Array.isArray(copy.questions) && copy.questions.length === 0 && (copy.isFullPool || Array.isArray(copy.qIndices))) {
+                delete copy.questions;
+            }
+            return copy;
+        }
+
+        function slimTsaMockSessionForStorage(sessionObj) {
+            if (!sessionObj || typeof sessionObj !== 'object') return sessionObj;
+            const copy = { ...sessionObj };
+            const examData = (typeof library !== 'undefined' && copy.examKey) ? library[copy.examKey] : null;
+            if (Array.isArray(copy.partResults)) {
+                copy.partResults = copy.partResults.map((pr, idx) => {
+                    if (!pr || typeof pr !== 'object') return pr;
+                    const pIdx = (pr.partIndex !== undefined && pr.partIndex !== null) ? pr.partIndex : idx;
+                    const prCopy = { ...pr, partIndex: pIdx };
+                    if (Array.isArray(prCopy.questions) && prCopy.questions.length > 0 && examData) {
+                        const refs = extractQuestionRefs(examData, prCopy.questions, pIdx);
+                        if (refs.matchedAll) {
+                            delete prCopy.questions;
+                            prCopy.schemaVersion = 2;
+                            if (refs.isFullPool) {
+                                prCopy.isFullPool = true;
+                                delete prCopy.qIndices;
+                            } else {
+                                prCopy.qIndices = refs.qIndices;
+                            }
+                        }
+                    }
+                    return prCopy;
+                });
+            }
+            return copy;
+        }
+
         function buildCurrentDraftPayload() {
             const totalQ = (currentSession.questions && currentSession.questions.length) || 0;
             let answeredCount = 0;
             for (let i = 0; i < totalQ; i++) {
                 if (checkAnswered(i)) answeredCount++;
             }
-            return {
+            const rawPayload = {
                 examKey: currentSession.subjectKey || '',
                 subject: currentSession.subject || '',
                 title: currentSession.title || (library[currentSession.subjectKey] ? library[currentSession.subjectKey].title : 'Đề thi'),
                 mode: currentSession.mode || 'practice',
+                partIndex: currentSession.tsaPartIndex,
+                partTitle: currentSession.tsaPartTitle,
                 questions: currentSession.questions || [],
                 answers: { ...(currentSession.answers || {}) },
                 bookmarks: { ...(currentSession.bookmarks || {}) },
@@ -4913,6 +5201,7 @@
                 totalQuestions: totalQ,
                 updatedAt: Date.now()
             };
+            return slimDraftPayloadForStorage(library[currentSession.subjectKey], rawPayload);
         }
 
         function applyViewTransition(el) {
@@ -4980,9 +5269,22 @@
         function normalizeHistoryEntry(entry) {
             if (!entry || typeof entry !== 'object') return null;
             const copy = { ...entry };
-            copy.questions = Array.isArray(copy.questions)
-                ? copy.questions.filter(Boolean)
-                : (copy.questions && typeof copy.questions === 'object' ? Object.values(copy.questions).filter(Boolean) : []);
+            if (copy.questions !== undefined) {
+                const normalizedQs = Array.isArray(copy.questions)
+                    ? copy.questions.filter(Boolean)
+                    : (copy.questions && typeof copy.questions === 'object' ? Object.values(copy.questions).filter(Boolean) : []);
+                if (normalizedQs.length > 0) {
+                    copy.questions = normalizedQs;
+                } else {
+                    delete copy.questions;
+                }
+            }
+            if (copy.qIndices !== undefined) {
+                const rawIndices = Array.isArray(copy.qIndices)
+                    ? copy.qIndices
+                    : (copy.qIndices && typeof copy.qIndices === 'object' ? Object.values(copy.qIndices) : []);
+                copy.qIndices = rawIndices.map(n => parseInt(n, 10)).filter(n => !isNaN(n));
+            }
             copy.wrongQs = Array.isArray(copy.wrongQs)
                 ? copy.wrongQs
                 : (copy.wrongQs && typeof copy.wrongQs === 'object' ? Object.values(copy.wrongQs) : []);
@@ -5062,62 +5364,23 @@
         }
 
         function loadLocalHistoryMap() {
-            try {
-                const raw = localStorage.getItem(LOCAL_HISTORY_STORAGE_KEY);
-                if (!raw) return {};
-                const parsed = JSON.parse(raw);
-                return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
-            } catch (e) {
-                console.warn("Lỗi đọc localStorage history:", e);
-                return {};
-            }
-        }
-
-        function compactHistoryForLocalStorage(historyArr) {
-            const stripLargeImages = (q) => {
-                if (!q || typeof q !== 'object') return q;
-                const c = { ...q };
-                if (typeof c.image === 'string' && c.image.startsWith('data:image/') && c.image.length > 8192) c.image = '';
-                if (typeof c.contextImage === 'string' && c.contextImage.startsWith('data:image/') && c.contextImage.length > 8192) c.contextImage = '';
-                return c;
-            };
-            return (Array.isArray(historyArr) ? historyArr : []).map(item => {
-                const norm = normalizeHistoryEntry(item);
-                if (!norm) return null;
-                norm.questions = norm.questions.map(stripLargeImages);
-                if (Array.isArray(norm.partResults)) {
-                    norm.partResults = norm.partResults.map(pr => {
-                        if (!pr) return null;
-                        const p = { ...pr };
-                        if (Array.isArray(p.questions)) p.questions = p.questions.map(stripLargeImages);
-                        return p;
-                    });
-                }
-                return norm;
-            }).filter(Boolean);
+            return (cachedLocalHistoryMap && typeof cachedLocalHistoryMap === 'object') ? cachedLocalHistoryMap : {};
         }
 
         function saveExamHistoryToLocalStorage(examKey, historyArr) {
-            if (!examKey || window.isGuestMode) return;
-            const map = loadLocalHistoryMap();
+            if (!examKey || window.isGuestMode) return Promise.resolve();
+            const examData = (typeof library !== 'undefined') ? library[examKey] : null;
             if (historyArr === null) {
-                delete map[examKey];
-            } else {
-                map[examKey] = (Array.isArray(historyArr) ? historyArr : []).map(normalizeHistoryEntry).filter(Boolean);
+                delete cachedLocalHistoryMap[examKey];
+                return idbDeleteOne(HISTORY_STORE_NAME, examKey);
             }
-            try {
-                localStorage.setItem(LOCAL_HISTORY_STORAGE_KEY, JSON.stringify(map));
-            } catch (e) {
-                try {
-                    if (historyArr !== null) {
-                        map[examKey] = compactHistoryForLocalStorage(historyArr);
-                    }
-                    localStorage.setItem(LOCAL_HISTORY_STORAGE_KEY, JSON.stringify(map));
-                } catch (e2) {
-                    console.warn("Không thể ghi localStorage history (hết dung lượng):", e2);
-                }
-            }
+            const normalized = (Array.isArray(historyArr) ? historyArr : [])
+                .map(item => slimHistoryEntryForStorage(examData, item))
+                .filter(Boolean);
+            cachedLocalHistoryMap[examKey] = normalized;
+            return idbPutOne(HISTORY_STORE_NAME, { id: examKey, history: normalized });
         }
+        const saveExamHistoryToIDB = saveExamHistoryToLocalStorage;
 
         function mergeQuestionImages(preferEntry, fallbackEntry) {
             if (!preferEntry || !fallbackEntry) return preferEntry;
@@ -5303,15 +5566,18 @@
         let cachedDBInstance = null;
         function openDB() {
             if (cachedDBInstance) return Promise.resolve(cachedDBInstance);
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
                 const timer = setTimeout(() => {
                     resolve(null);
-                }, 1500);
+                }, 2000);
                 try {
-                    const request = indexedDB.open(dbName, 1);
+                    const request = indexedDB.open(dbName, DB_VERSION);
                     request.onupgradeneeded = (e) => {
                         const db = e.target.result;
                         if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName, { keyPath: "id" });
+                        if (!db.objectStoreNames.contains(HISTORY_STORE_NAME)) db.createObjectStore(HISTORY_STORE_NAME, { keyPath: "id" });
+                        if (!db.objectStoreNames.contains(DRAFTS_STORE_NAME)) db.createObjectStore(DRAFTS_STORE_NAME, { keyPath: "id" });
+                        if (!db.objectStoreNames.contains(META_STORE_NAME)) db.createObjectStore(META_STORE_NAME, { keyPath: "id" });
                     };
                     request.onsuccess = (e) => {
                         clearTimeout(timer);
@@ -5319,7 +5585,7 @@
                         cachedDBInstance.onversionchange = () => { cachedDBInstance.close(); cachedDBInstance = null; };
                         resolve(cachedDBInstance);
                     };
-                    request.onerror = (e) => {
+                    request.onerror = () => {
                         clearTimeout(timer);
                         resolve(null);
                     };
@@ -5333,7 +5599,183 @@
                 }
             });
         }
-        
+
+        async function idbGetAllMap(targetStore, valueField) {
+            try {
+                const db = await openDB();
+                if (!db || !db.objectStoreNames.contains(targetStore)) return {};
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction(targetStore, "readonly");
+                        const req = tx.objectStore(targetStore).getAll();
+                        req.onsuccess = (e) => {
+                            const res = {};
+                            (e.target.result || []).forEach(item => {
+                                if (item && item.id) res[item.id] = item[valueField];
+                            });
+                            resolve(res);
+                        };
+                        req.onerror = () => resolve({});
+                    } catch (e) { resolve({}); }
+                });
+            } catch (e) { return {}; }
+        }
+
+        async function idbPutOne(targetStore, record) {
+            try {
+                const db = await openDB();
+                if (!db || !db.objectStoreNames.contains(targetStore)) return false;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction(targetStore, "readwrite");
+                        tx.objectStore(targetStore).put(record);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    } catch (e) { resolve(false); }
+                });
+            } catch (e) { return false; }
+        }
+
+        async function idbDeleteOne(targetStore, key) {
+            try {
+                const db = await openDB();
+                if (!db || !db.objectStoreNames.contains(targetStore)) return false;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction(targetStore, "readwrite");
+                        tx.objectStore(targetStore).delete(key);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    } catch (e) { resolve(false); }
+                });
+            } catch (e) { return false; }
+        }
+
+        async function idbReplaceAllInStore(targetStore, entriesMap, valueField) {
+            try {
+                const db = await openDB();
+                if (!db || !db.objectStoreNames.contains(targetStore)) return false;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction(targetStore, "readwrite");
+                        const store = tx.objectStore(targetStore);
+                        store.clear();
+                        for (const [k, v] of Object.entries(entriesMap || {})) {
+                            if (!k) continue;
+                            store.put({ id: k, [valueField]: v });
+                        }
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    } catch (e) { resolve(false); }
+                });
+            } catch (e) { return false; }
+        }
+
+        function ensureLocalStoresReady() {
+            if (localStoresReadyPromise) return localStoresReadyPromise;
+            localStoresReadyPromise = (async () => {
+                const db = await openDB();
+                if (db) {
+                    const [idbHist, idbDrafts, idbMeta] = await Promise.all([
+                        idbGetAllMap(HISTORY_STORE_NAME, 'history'),
+                        idbGetAllMap(DRAFTS_STORE_NAME, 'draft'),
+                        idbGetAllMap(META_STORE_NAME, 'data')
+                    ]);
+                    cachedLocalHistoryMap = (idbHist && typeof idbHist === 'object') ? idbHist : {};
+                    cachedDrafts = (idbDrafts && typeof idbDrafts === 'object') ? idbDrafts : {};
+                    if (idbMeta && idbMeta.tsa_mock_session) {
+                        cachedTsaMockSession = idbMeta.tsa_mock_session;
+                    }
+                }
+
+                // Tự động migrate dữ liệu cũ từ localStorage sang IndexedDB rồi xóa khóa nặng
+                let rawHist = null, rawDrafts = null, rawTsa = null;
+                try { rawHist = localStorage.getItem(LOCAL_HISTORY_STORAGE_KEY); } catch (e) {}
+                try { rawDrafts = localStorage.getItem(LOCAL_DRAFTS_STORAGE_KEY); } catch (e) {}
+                try { rawTsa = localStorage.getItem(TSA_MOCK_LOCAL_STORAGE_KEY); } catch (e) {}
+
+                if (rawHist === null && rawDrafts === null && rawTsa === null) return;
+
+                let hasMigratedHist = false, hasMigratedDrafts = false, hasMigratedTsa = false;
+                if (rawHist) {
+                    try {
+                        const parsedHist = JSON.parse(rawHist);
+                        if (parsedHist && typeof parsedHist === 'object' && !Array.isArray(parsedHist)) {
+                            const deletedIds = loadDeletedHistoryIds();
+                            for (const [k, arr] of Object.entries(parsedHist)) {
+                                if (!Array.isArray(arr)) continue;
+                                cachedLocalHistoryMap[k] = mergeHistoryArrays(arr, cachedLocalHistoryMap[k] || [], deletedIds).merged;
+                            }
+                            hasMigratedHist = true;
+                        }
+                    } catch (e) {
+                        console.warn("Lỗi parse legacy localStorage history khi migrate:", e);
+                    }
+                }
+                if (rawDrafts) {
+                    try {
+                        const parsedDrafts = JSON.parse(rawDrafts);
+                        if (parsedDrafts && typeof parsedDrafts === 'object' && !Array.isArray(parsedDrafts)) {
+                            for (const [k, d] of Object.entries(parsedDrafts)) {
+                                if (!d || typeof d !== 'object') continue;
+                                const cur = cachedDrafts[k];
+                                if (!cur || Number(d.updatedAt || 0) >= Number(cur.updatedAt || 0)) {
+                                    cachedDrafts[k] = d;
+                                }
+                            }
+                            hasMigratedDrafts = true;
+                        }
+                    } catch (e) {
+                        console.warn("Lỗi parse legacy localStorage drafts khi migrate:", e);
+                    }
+                }
+                if (rawTsa) {
+                    try {
+                        const parsedTsa = JSON.parse(rawTsa);
+                        if (parsedTsa && typeof parsedTsa === 'object' && !cachedTsaMockSession) {
+                            cachedTsaMockSession = parsedTsa;
+                            hasMigratedTsa = true;
+                        }
+                    } catch (e) {
+                        console.warn("Lỗi parse legacy localStorage TSA mock khi migrate:", e);
+                    }
+                }
+
+                if (!db) return;
+
+                const txOk = await new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction([HISTORY_STORE_NAME, DRAFTS_STORE_NAME, META_STORE_NAME], "readwrite");
+                        if (hasMigratedHist) {
+                            const hs = tx.objectStore(HISTORY_STORE_NAME);
+                            for (const [k, arr] of Object.entries(cachedLocalHistoryMap)) {
+                                hs.put({ id: k, history: Array.isArray(arr) ? arr : [] });
+                            }
+                        }
+                        if (hasMigratedDrafts) {
+                            const ds = tx.objectStore(DRAFTS_STORE_NAME);
+                            for (const [k, d] of Object.entries(cachedDrafts)) {
+                                if (d && typeof d === 'object') ds.put({ id: k, draft: d });
+                            }
+                        }
+                        if (hasMigratedTsa && cachedTsaMockSession) {
+                            tx.objectStore(META_STORE_NAME).put({ id: 'tsa_mock_session', data: cachedTsaMockSession });
+                        }
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    } catch (e) { resolve(false); }
+                });
+
+                if (txOk) {
+                    try { localStorage.removeItem(LOCAL_HISTORY_STORAGE_KEY); } catch (e) {}
+                    try { localStorage.removeItem(LOCAL_DRAFTS_STORAGE_KEY); } catch (e) {}
+                    try { localStorage.removeItem(TSA_MOCK_LOCAL_STORAGE_KEY); } catch (e) {}
+                }
+            })();
+            return localStoresReadyPromise;
+        }
+        ensureLocalStoresReady().catch(() => {});
+
         async function saveToDB(key, data) {
             if (!key || !data) return { localSaved: false, cloudSynced: false, cloudError: 'invalid_input' };
             if (window.isGuestMode) {
@@ -5341,19 +5783,27 @@
             } else {
                 unmarkExamKeyDeleted(key);
             }
+            if (Array.isArray(data.history)) {
+                data.history = data.history.map(item => slimHistoryEntryForStorage(data, item)).filter(Boolean);
+            }
+            if (data.draft && typeof data.draft === 'object') {
+                data.draft = slimDraftPayloadForStorage(data, data.draft);
+            }
             library[key] = data;
             window.library = library;
             if (!window.isGuestMode) {
-                saveExamHistoryToLocalStorage(key, data.history || []);
+                cachedLocalHistoryMap[key] = Array.isArray(data.history) ? data.history : [];
             }
             try {
                 const db = await openDB();
                 if (db) {
                     await new Promise((resolve) => {
                         try {
-                            const tx = db.transaction(storeName, "readwrite");
-                            const store = tx.objectStore(storeName);
-                            store.put({ id: key, data: data });
+                            const tx = db.transaction([storeName, HISTORY_STORE_NAME], "readwrite");
+                            tx.objectStore(storeName).put({ id: key, data: data });
+                            if (!window.isGuestMode && db.objectStoreNames.contains(HISTORY_STORE_NAME)) {
+                                tx.objectStore(HISTORY_STORE_NAME).put({ id: key, history: Array.isArray(data.history) ? data.history : [] });
+                            }
                             tx.oncomplete = () => resolve();
                             tx.onerror = () => resolve();
                         } catch(e) { resolve(); }
@@ -5381,26 +5831,7 @@
         }
 
         async function getAllFromDB() {
-            try {
-                const db = await openDB();
-                if (!db) return {};
-                return new Promise((resolve) => {
-                    try {
-                        const tx = db.transaction(storeName, "readonly");
-                        const req = tx.objectStore(storeName).getAll();
-                        req.onsuccess = (e) => { 
-                            const res = {}; 
-                            (e.target.result || []).forEach(i => { if (i && i.id) res[i.id] = i.data; }); 
-                            resolve(res); 
-                        };
-                        req.onerror = () => resolve({});
-                    } catch(e) {
-                        resolve({});
-                    }
-                });
-            } catch(err) {
-                return {};
-            }
+            return await idbGetAllMap(storeName, 'data');
         }
 
         async function deleteFromDB(key) {
@@ -5409,17 +5840,19 @@
             if (!window.isGuestMode) {
                 markExamKeyDeleted(key);
                 clearExamPendingCloudSync(key);
-                saveExamHistoryToLocalStorage(key, null);
+                delete cachedLocalHistoryMap[key];
+                delete cachedDrafts[key];
+            } else {
+                delete guestDrafts[key];
             }
-            await deleteExamDraft(key);
             try {
                 const db = await openDB();
                 if (db) {
                     await new Promise((resolve) => {
                         try {
-                            const tx = db.transaction(storeName, "readwrite");
-                            const store = tx.objectStore(storeName);
-                            store.delete(key);
+                            const stores = [storeName, HISTORY_STORE_NAME, DRAFTS_STORE_NAME].filter(s => db.objectStoreNames.contains(s));
+                            const tx = db.transaction(stores, "readwrite");
+                            stores.forEach(s => tx.objectStore(s).delete(key));
                             tx.oncomplete = () => resolve();
                             tx.onerror = () => resolve();
                         } catch(e) { resolve(); }
@@ -5429,6 +5862,9 @@
                 console.warn("Lỗi xóa IndexedDB:", err);
             }
             if (canWriteToCloud()) {
+                try {
+                    await withTimeout(cloudDB.ref('drafts/' + key).remove(), 2500, 'Timeout xóa draft trên Firebase');
+                } catch(e) {}
                 try {
                     await withTimeout(cloudDB.ref('library/' + key).remove(), 4000, 'Timeout xóa trên Firebase');
                 } catch(e) {
@@ -6404,7 +6840,7 @@
                 const draft = getExamDraft(key);
                 let draftBadgeHtml = '';
                 if (draft) {
-                    const draftTotalQ = (draft.questions && draft.questions.length) || (data.questions ? data.questions.length : 0);
+                    const draftTotalQ = draft.totalQuestions || (draft.questions && draft.questions.length) || (Array.isArray(draft.qIndices) ? draft.qIndices.length : 0) || (data.questions ? data.questions.length : 0);
                     const draftCurQ = draftTotalQ > 0 ? Math.min(Math.max(1, (draft.currentIndex || 0) + 1), draftTotalQ) : 1;
                     draftBadgeHtml = `<span class="badge-draft-resume"><span class="draft-pulse-dot"></span>Đang làm dở (Câu ${draftCurQ}/${draftTotalQ})</span>`;
                 }
@@ -6497,11 +6933,14 @@
 
         let pendingResumeExamKey = null;
 
-        function countDraftAnswered(draft) {
+        function countDraftAnswered(draft, examData = null) {
             if (!draft) return 0;
-            const qs = Array.isArray(draft.questions) ? draft.questions : [];
+            const resolvedData = examData || (draft.examKey && library[draft.examKey] ? library[draft.examKey] : null);
+            const qs = resolveSessionQuestions(resolvedData, draft);
             const ansMap = draft.answers || {};
-            if (qs.length === 0) return Object.keys(ansMap).length;
+            if (qs.length === 0) {
+                return typeof draft.answeredCount === 'number' ? draft.answeredCount : Object.keys(ansMap).length;
+            }
             let cnt = 0;
             for (let i = 0; i < qs.length; i++) {
                 const ans = ansMap[i];
@@ -6533,9 +6972,10 @@
             const modal = document.getElementById('resume-draft-modal');
             const descEl = document.getElementById('resume-modal-desc');
             const summaryEl = document.getElementById('resume-modal-summary');
-            const totalQ = (draft.questions && draft.questions.length) || (data.questions ? data.questions.length : 0);
+            const resolvedQs = resolveSessionQuestions(data, draft);
+            const totalQ = draft.totalQuestions || resolvedQs.length || (data.questions ? data.questions.length : 0);
             const curQ = totalQ > 0 ? Math.min(Math.max(1, (draft.currentIndex || 0) + 1), totalQ) : 1;
-            const answeredCount = countDraftAnswered(draft);
+            const answeredCount = countDraftAnswered(draft, data);
             const bookmarkCount = draft.bookmarks ? Object.values(draft.bookmarks).filter(Boolean).length : 0;
             const modeLabel = draft.mode === 'exam' ? 'Thi thử (Đếm ngược)' : 'Luyện tập';
             const timeLabel = draft.mode === 'exam'
@@ -6603,8 +7043,9 @@
             }
 
             activeDetailKey = key;
-            const qList = (Array.isArray(draft.questions) && draft.questions.length > 0)
-                ? draft.questions
+            const resolvedQs = resolveSessionQuestions(data, draft);
+            const qList = resolvedQs.length > 0
+                ? resolvedQs
                 : [...(data.questions || [])];
             if (isMobileViewport() && hasReadingClusterQuestions(qList)) {
                 showDesktopRecommendedAlert('Bài đọc chùm chia 2 cột');
@@ -6623,7 +7064,9 @@
                 mode: restoredMode,
                 subjectKey: key,
                 subject: data.subject || draft.subject || 'other',
-                title: data.title || draft.title || 'Đề thi',
+                title: draft.title || data.title || 'Đề thi',
+                tsaPartIndex: draft.partIndex !== undefined ? draft.partIndex : undefined,
+                tsaPartTitle: draft.partTitle !== undefined ? draft.partTitle : undefined,
                 questions: qList,
                 answers: { ...(draft.answers || {}) },
                 bookmarks: { ...(draft.bookmarks || {}) },
@@ -6688,9 +7131,9 @@
                 area.innerHTML = '';
                 return;
             }
-            const totalQ = (draft.questions && draft.questions.length) || (data.questions ? data.questions.length : 0);
+            const totalQ = draft.totalQuestions || (draft.questions && draft.questions.length) || (Array.isArray(draft.qIndices) ? draft.qIndices.length : 0) || (data.questions ? data.questions.length : 0);
             const curQ = totalQ > 0 ? Math.min(Math.max(1, (draft.currentIndex || 0) + 1), totalQ) : 1;
-            const ansCount = countDraftAnswered(draft);
+            const ansCount = countDraftAnswered(draft, data);
             const timeStr = formatClock(draft.totalSeconds || 0);
             area.innerHTML = `
                 <div class="detail-draft-banner">
@@ -6789,8 +7232,9 @@
                     if (Array.isArray(data.history) && data.history.length > 0) {
                         data.history.forEach(h => {
                             if (h.isTsaFullMock && Array.isArray(h.partResults)) {
-                                h.partResults.forEach(pr => {
-                                    const prQs = Array.isArray(pr.questions) ? pr.questions : [];
+                                h.partResults.forEach((pr, prIdx) => {
+                                    if (!pr) return;
+                                    const prQs = resolveSessionQuestions(data, { ...pr, partIndex: pr.partIndex !== undefined ? pr.partIndex : prIdx });
                                     const errIndices = new Set();
                                     if (Array.isArray(pr.wrongQs)) pr.wrongQs.forEach(qIdx => errIndices.add(qIdx));
                                     if (pr.bookmarks) Object.keys(pr.bookmarks).forEach(qIdx => { if (pr.bookmarks[qIdx]) errIndices.add(parseInt(qIdx, 10)); });
@@ -6799,7 +7243,7 @@
                                     });
                                 });
                             } else {
-                                const hQs = Array.isArray(h.questions) ? h.questions : (data.questions || []);
+                                const hQs = resolveSessionQuestions(data, h);
                                 const errIndices = new Set();
                                 if (Array.isArray(h.wrongQs)) h.wrongQs.forEach(qIdx => errIndices.add(qIdx));
                                 if (h.bookmarks) Object.keys(h.bookmarks).forEach(qIdx => { if (h.bookmarks[qIdx]) errIndices.add(parseInt(qIdx, 10)); });
@@ -6819,8 +7263,9 @@
                     let errorQs = new Set();
                     if (data.history && data.history.length > 0) {
                         data.history.forEach(h => {
-                            if (h.wrongQs) h.wrongQs.forEach(qIdx => errorQs.add(qIdx));
-                            if (h.bookmarks) Object.keys(h.bookmarks).forEach(qIdx => { if(h.bookmarks[qIdx]) errorQs.add(parseInt(qIdx)); });
+                            const mapIdx = (idx) => (Array.isArray(h.qIndices) && h.qIndices[idx] !== undefined) ? h.qIndices[idx] : idx;
+                            if (h.wrongQs) h.wrongQs.forEach(qIdx => errorQs.add(mapIdx(qIdx)));
+                            if (h.bookmarks) Object.keys(h.bookmarks).forEach(qIdx => { if(h.bookmarks[qIdx]) errorQs.add(mapIdx(parseInt(qIdx, 10))); });
                         });
                     }
 
@@ -6911,7 +7356,7 @@
                                 </div>
                             </div>`;
                     } else {
-                        let canReview = (h.answers !== undefined && h.questions !== undefined);
+                        let canReview = (h.answers !== undefined && resolveSessionQuestions(data, h).length > 0);
                         const partTag = h.partTitle ? ` <span style="font-size:12px; color:#64748b; font-weight:600;">(${escapeHtml(h.partTitle)})</span>` : '';
                         hContainer.innerHTML += `
                             <div class="history-item">
@@ -7082,8 +7527,10 @@
                 if (Array.isArray(data.history)) {
                     data.history.forEach(h => {
                         const sources = (h.isTsaFullMock && Array.isArray(h.partResults)) ? h.partResults : [h];
-                        sources.forEach(src => {
-                            const srcQs = Array.isArray(src.questions) ? src.questions : [];
+                        sources.forEach((src, srcIdx) => {
+                            if (!src) return;
+                            const srcWithPart = (h.isTsaFullMock && src.partIndex === undefined) ? { ...src, partIndex: srcIdx } : src;
+                            const srcQs = resolveSessionQuestions(data, srcWithPart);
                             if (mode === 'wrong' && Array.isArray(src.wrongQs)) {
                                 src.wrongQs.forEach(qIdx => {
                                     const qObj = srcQs[qIdx];
@@ -7123,7 +7570,8 @@
                     data.history.forEach(h => {
                         if (Array.isArray(h.wrongQs)) {
                             h.wrongQs.forEach(qIdx => {
-                                if (qIdx >= 0 && qIdx < total) selectedPracticeIndices.add(qIdx);
+                                const mappedIdx = (Array.isArray(h.qIndices) && h.qIndices[qIdx] !== undefined) ? h.qIndices[qIdx] : qIdx;
+                                if (mappedIdx >= 0 && mappedIdx < total) selectedPracticeIndices.add(mappedIdx);
                             });
                         }
                     });
@@ -7144,8 +7592,9 @@
                         if (h.bookmarks) {
                             Object.keys(h.bookmarks).forEach(qIdx => {
                                 if (h.bookmarks[qIdx]) {
-                                    const n = parseInt(qIdx);
-                                    if (!isNaN(n) && n >= 0 && n < total) selectedPracticeIndices.add(n);
+                                    const n = parseInt(qIdx, 10);
+                                    const mappedIdx = (!isNaN(n) && Array.isArray(h.qIndices) && h.qIndices[n] !== undefined) ? h.qIndices[n] : n;
+                                    if (!isNaN(mappedIdx) && mappedIdx >= 0 && mappedIdx < total) selectedPracticeIndices.add(mappedIdx);
                                 }
                             });
                         }
@@ -7236,11 +7685,19 @@
         // --- SESSION STORAGE PERSISTENCE (CHỐNG VĂNG KHI F5 CHO CẢ ADMIN VÀ KHÁCH) ---
         function saveActiveExamSession() {
             if (!currentSession || !currentSession.questions || currentSession.questions.length === 0) return;
+            const sessionCopy = { ...currentSession, intervalTotal: null };
             try {
-                const sessionCopy = { ...currentSession, intervalTotal: null };
                 sessionStorage.setItem('active_exam_session', JSON.stringify(sessionCopy));
             } catch (e) {
-                console.warn("Lỗi lưu active_exam_session:", e);
+                try {
+                    const slimCopy = slimDraftPayloadForStorage(library[currentSession.subjectKey], {
+                        ...sessionCopy,
+                        partIndex: sessionCopy.tsaPartIndex
+                    });
+                    sessionStorage.setItem('active_exam_session', JSON.stringify(slimCopy));
+                } catch (e2) {
+                    console.warn("Lỗi lưu active_exam_session:", e2);
+                }
             }
         }
 
@@ -7338,24 +7795,34 @@
 
         function saveTsaMockSession() {
             if (!activeTsaMockSession) return;
-            const serialized = JSON.stringify(activeTsaMockSession);
-            try { sessionStorage.setItem(TSA_MOCK_SESSION_KEY, serialized); } catch (e) {}
+            const slimmed = slimTsaMockSessionForStorage(activeTsaMockSession);
+            cachedTsaMockSession = slimmed;
+            try {
+                sessionStorage.setItem(TSA_MOCK_SESSION_KEY, JSON.stringify(slimmed));
+            } catch (e) {
+                console.warn("Lỗi lưu sessionStorage TSA mock:", e);
+            }
             if (!window.isGuestMode) {
-                try { localStorage.setItem(TSA_MOCK_LOCAL_STORAGE_KEY, serialized); } catch (e) {}
+                idbPutOne(META_STORE_NAME, { id: 'tsa_mock_session', data: slimmed });
             }
         }
 
         function clearTsaMockSession() {
             activeTsaMockSession = null;
+            cachedTsaMockSession = null;
             try { sessionStorage.removeItem(TSA_MOCK_SESSION_KEY); } catch (e) {}
             try { localStorage.removeItem(TSA_MOCK_LOCAL_STORAGE_KEY); } catch (e) {}
+            if (!window.isGuestMode) {
+                idbDeleteOne(META_STORE_NAME, 'tsa_mock_session');
+            }
         }
 
         function loadTsaMockSessionFromStorage() {
             try {
-                const raw = sessionStorage.getItem(TSA_MOCK_SESSION_KEY)
-                    || (!window.isGuestMode ? localStorage.getItem(TSA_MOCK_LOCAL_STORAGE_KEY) : null);
-                return raw ? JSON.parse(raw) : null;
+                const raw = sessionStorage.getItem(TSA_MOCK_SESSION_KEY);
+                if (raw) return JSON.parse(raw);
+                if (!window.isGuestMode && cachedTsaMockSession) return cachedTsaMockSession;
+                return null;
             } catch (e) { return null; }
         }
 
@@ -7671,11 +8138,13 @@
             const rec = window.currentTsaSummaryRecord;
             if (!rec || !Array.isArray(rec.partResults) || !rec.partResults[partIdx]) return;
             const pr = rec.partResults[partIdx];
-            if (isMobileViewport() && hasReadingClusterQuestions(pr.questions)) {
+            const examData = rec.examKey ? library[rec.examKey] : null;
+            const resolvedQs = resolveSessionQuestions(examData, { ...pr, partIndex: pr.partIndex !== undefined ? pr.partIndex : partIdx });
+            if (isMobileViewport() && hasReadingClusterQuestions(resolvedQs)) {
                 showDesktopRecommendedAlert('Xem chi tiết bài đọc chùm chia 2 cột');
                 return;
             }
-            const totalQ = pr.totalQ || (pr.questions ? pr.questions.length : 0);
+            const totalQ = pr.totalQ || resolvedQs.length;
             const scoreStr = totalQ > 0 ? (((pr.correctCount || 0) / totalQ) * 10).toFixed(2) : '0.00';
 
             currentSession = {
@@ -7686,7 +8155,7 @@
                 fromTsaSummary: true,
                 tsaPartIndex: partIdx,
                 tsaPartTitle: pr.title,
-                questions: pr.questions || [],
+                questions: resolvedQs,
                 answers: pr.answers || {},
                 bookmarks: pr.bookmarks || {},
                 currentIndex: 0,
@@ -7820,11 +8289,12 @@
             let data = library[key];
             if (!data || !Array.isArray(data.history) || !data.history[idx]) return;
             let h = normalizeHistoryEntry(data.history[idx]);
-            if (!h || !h.questions || h.questions.length === 0) {
+            const resolvedQs = h ? resolveSessionQuestions(data, h) : [];
+            if (!h || resolvedQs.length === 0) {
                 await showCustomAlert({ title: "Không thể xem lại", message: "Lượt thi cũ này chưa lưu dữ liệu chi tiết câu hỏi.", subCode: data ? data.subject : '' });
                 return;
             }
-            if (isMobileViewport() && hasReadingClusterQuestions(h.questions)) {
+            if (isMobileViewport() && hasReadingClusterQuestions(resolvedQs)) {
                 showDesktopRecommendedAlert('Xem lại bài đọc chùm chia 2 cột');
                 return;
             }
@@ -7834,7 +8304,9 @@
                 subjectKey: key, 
                 subject: data.subject, 
                 title: data.title, 
-                questions: h.questions, 
+                tsaPartIndex: h.partIndex !== undefined ? h.partIndex : undefined,
+                tsaPartTitle: h.partTitle !== undefined ? h.partTitle : undefined,
+                questions: resolvedQs, 
                 answers: h.answers || {}, 
                 bookmarks: h.bookmarks || {}, 
                 currentIndex: 0, 
@@ -9471,7 +9943,7 @@
                     if (pIdx < 2) {
                         if (!currentSession.isSaved) {
                             const partScoreVal = totalQ > 0 ? ((correctCount / totalQ) * 10).toFixed(2) : '0.00';
-                            const partEntry = {
+                            const rawPartEntry = {
                                 id: `${activeTsaMockSession.runId}_part_${pIdx}`,
                                 tsaMockRunId: activeTsaMockSession.runId,
                                 isTsaPartAttempt: true,
@@ -9491,6 +9963,7 @@
                                 totalActiveSeconds: totalActiveSeconds,
                                 avgSecondsPerQ: avgSecondsPerQ
                             };
+                            const partEntry = slimHistoryEntryForStorage(data, rawPartEntry);
                             data.history = Array.isArray(data.history) ? data.history.filter(item => item && item.id !== partEntry.id) : [];
                             data.history.unshift(partEntry);
                             currentSession.isSaved = true;
@@ -9570,7 +10043,7 @@
                     const combinedScoreVal = combinedTotalQ > 0 ? ((combinedCorrect / combinedTotalQ) * 10).toFixed(2) : '0.00';
                     const combinedAvgSec = combinedTotalQ > 0 ? Math.round(combinedTotalSec / combinedTotalQ) : 0;
 
-                    const summaryRecord = {
+                    const summaryRecordRaw = {
                         id: `${activeTsaMockSession.runId}_full`,
                         tsaMockRunId: activeTsaMockSession.runId,
                         isTsaFullMock: true,
@@ -9592,6 +10065,7 @@
                         totalActiveSeconds: combinedTotalSec,
                         avgSecondsPerQ: combinedAvgSec
                     };
+                    const summaryRecord = slimHistoryEntryForStorage(data, summaryRecordRaw);
 
                     if (!currentSession.isSaved) {
                         data.history = Array.isArray(data.history)
@@ -9651,7 +10125,7 @@
                     const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} ${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}`;
 
                     const historyId = generateHistoryId();
-                    const newHistoryEntry = {
+                    const rawHistoryEntry = {
                         id: historyId,
                         timestamp: Date.now(),
                         date: timeStr,
@@ -9667,20 +10141,24 @@
                         totalActiveSeconds: totalActiveSeconds,
                         avgSecondsPerQ: avgSecondsPerQ
                     };
+                    if (currentSession.tsaPartIndex !== undefined) {
+                        rawHistoryEntry.partIndex = currentSession.tsaPartIndex;
+                    }
                     if (currentSession.tsaPartTitle) {
-                        newHistoryEntry.partTitle = currentSession.tsaPartTitle;
+                        rawHistoryEntry.partTitle = currentSession.tsaPartTitle;
                     }
 
                     const examKey = currentSession.subjectKey;
+                    const subData = examKey ? (library[examKey] || {
+                        id: examKey,
+                        title: currentSession.title || 'Đề thi',
+                        subject: currentSession.subject || 'other',
+                        questions: [...(currentSession.questions || [])],
+                        history: []
+                    }) : null;
+                    const newHistoryEntry = subData ? slimHistoryEntryForStorage(subData, rawHistoryEntry) : rawHistoryEntry;
                     let syncResult = { localSaved: false, cloudSynced: false, cloudError: 'missing_subject_key' };
-                    if (examKey) {
-                        const subData = library[examKey] || {
-                            id: examKey,
-                            title: currentSession.title || 'Đề thi',
-                            subject: currentSession.subject || 'other',
-                            questions: [...(currentSession.questions || [])],
-                            history: []
-                        };
+                    if (examKey && subData) {
                         subData.history = Array.isArray(subData.history) ? subData.history.filter(item => item && item.id !== historyId) : [];
                         subData.history.unshift(newHistoryEntry);
                         currentSession.isSaved = true;
@@ -9857,7 +10335,10 @@
                         targetHist.correctCount = scoreResult.correctCount;
                         targetHist.wrongQs = scoreResult.wrongQs;
                         targetHist.scoreCard = { ...currentSession.scoreCard };
-                        targetHist.questions = [...currentSession.questions];
+                        if (Array.isArray(targetHist.questions) && targetHist.questions.length > 0) {
+                            targetHist.questions = [...currentSession.questions];
+                            Object.assign(targetHist, slimHistoryEntryForStorage(subData, targetHist));
+                        }
                         targetHist.updatedAt = Date.now();
                         await saveToDB(currentSession.subjectKey, subData);
                     }
@@ -10002,6 +10483,7 @@
 
         window.onload = async () => {
             checkPinLockStatus();
+            await ensureLocalStoresReady();
 
             let activeSessionData = null;
             const hasAuthorizedAccess = (!window.isGuestMode && sessionStorage.getItem('bntz_pin_authorized') === 'true') || 
@@ -10029,10 +10511,17 @@
                 }
             }
 
-            // Khôi phục phiên làm bài hoặc phiên thi thử TSA nếu có trong sessionStorage
+            // Khôi phục phiên làm bài hoặc phiên thi thử TSA nếu có trong bộ nhớ phiên/IndexedDB
             const storedTsaMock = hasAuthorizedAccess ? loadTsaMockSessionFromStorage() : null;
             if (storedTsaMock && storedTsaMock.examKey && library[storedTsaMock.examKey]) {
                 activeTsaMockSession = storedTsaMock;
+            }
+
+            if (activeSessionData && (!Array.isArray(activeSessionData.questions) || activeSessionData.questions.length === 0) && activeSessionData.subjectKey && library[activeSessionData.subjectKey]) {
+                activeSessionData.questions = resolveSessionQuestions(library[activeSessionData.subjectKey], {
+                    ...activeSessionData,
+                    partIndex: activeSessionData.partIndex !== undefined ? activeSessionData.partIndex : activeSessionData.tsaPartIndex
+                });
             }
 
             if (hasAuthorizedAccess && activeSessionData && activeSessionData.questions && activeSessionData.questions.length > 0) {
