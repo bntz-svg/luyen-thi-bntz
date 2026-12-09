@@ -18,13 +18,21 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png">
-    <!-- MathJax -->
+    <!-- MathJax (SVG renderer - sắc nét mọi mức zoom, không lệch dấu căn/phân số) -->
     <script>
         window.MathJax = {
-            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global',
+                scale: 1.06
+            }
         };
     </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
     
     <!-- FIREBASE CLOUD SYNC & AUTH SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -33,7 +41,10 @@
     
     <style>
         :root { --tsa-red: #c8102e; --tsa-blue: #0033a0; --bg-color: #f8fafc; --panel-bg: #ffffff; --text-main: #0f172a; --border-color: #e2e8f0; --answered-bg: #2563eb; --active-border: #4f46e5; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif; }
+        mjx-container, mjx-container * { box-sizing: content-box; }
+        mjx-container svg { overflow: visible; max-width: 100%; }
         body { background-color: var(--bg-color); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; -webkit-font-smoothing: antialiased; }
         
         .icon-svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; fill: none; flex-shrink: 0; display: inline-block; vertical-align: middle; }
@@ -349,6 +360,18 @@
         .sc-tin { background: #f0f9ff; border-color: #bae6fd; }
         .sc-other { background: #ffffff; border-color: #e2e8f0; }
         .subject-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .subject-card.exam-bold-card { border-width: 2.5px; }
+        .subject-card.exam-bold-card.sc-tsa { border-color: #e11d48; box-shadow: 0 3px 10px rgba(225, 29, 72, 0.10); }
+        .subject-card.exam-bold-card.sc-toan { border-color: #2563eb; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.10); }
+        .subject-card.exam-bold-card.sc-ly { border-color: #7c3aed; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.10); }
+        .subject-card.exam-bold-card.sc-hoa { border-color: #059669; box-shadow: 0 3px 10px rgba(5, 150, 105, 0.10); }
+        .subject-card.exam-bold-card.sc-sinh { border-color: #0d9488; box-shadow: 0 3px 10px rgba(13, 148, 136, 0.10); }
+        .subject-card.exam-bold-card.sc-anh { border-color: #4f46e5; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.10); }
+        .subject-card.exam-bold-card.sc-van { border-color: #d97706; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.10); }
+        .subject-card.exam-bold-card.sc-su { border-color: #ea580c; box-shadow: 0 3px 10px rgba(234, 88, 12, 0.10); }
+        .subject-card.exam-bold-card.sc-tin { border-color: #0284c7; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.10); }
+        .subject-card.exam-bold-card.sc-other { border-color: #475569; box-shadow: 0 3px 10px rgba(71, 85, 105, 0.10); }
+        .subject-card.exam-bold-card:hover { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12); }
         .subject-card.tsa-mock-card {
             border: 2.5px solid #be123c !important;
             background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%) !important;
@@ -1446,6 +1469,9 @@
             overflow-y: hidden !important;
             -webkit-overflow-scrolling: touch;
             padding: 4px 0;
+        }
+        .option-text-body mjx-container:not([display="true"]) {
+            font-size: 1.06em;
         }
         @keyframes ctxEnter {
             from { opacity: 0; transform: translateX(-12px); }
@@ -6762,6 +6788,13 @@
             return `<span class="badge-sub sub-other">${s.toUpperCase() || 'KHÁC'}</span>`;
         }
 
+        function isExamTitleCard(data) {
+            if (!data || typeof data !== 'object') return false;
+            if (data.isTsaMock) return true;
+            const titleNorm = String(data.title || data.name || '').normalize('NFC').trim().toLowerCase();
+            return /^đề(?=\s|[:\-–—.,(0-9]|$)/.test(titleNorm);
+        }
+
         function renderDashboardGrid() {
             const grid = document.getElementById('subject-grid'); grid.innerHTML = '';
             const container = document.getElementById('grid-container');
@@ -6846,7 +6879,10 @@
                 }
 
                 const isTsaMock = !!data.isTsaMock;
-                const cardClass = isTsaMock ? `${tintClass} tsa-mock-card` : tintClass;
+                const isExamCard = !isTsaMock && isExamTitleCard(data);
+                const cardClass = isTsaMock
+                    ? `${tintClass} tsa-mock-card`
+                    : (isExamCard ? `${tintClass} exam-bold-card` : tintClass);
                 const badgeHtml = isTsaMock
                     ? `<span class="badge-tsa-mock">ĐỀ THI THỬ TSA · 3 PHẦN</span>`
                     : getSubjectBadge(data.subject);
@@ -8346,6 +8382,7 @@
             if (newTitle !== "") {
                 library[activeDetailKey].title = newTitle; library[activeDetailKey].subject = newSubCode;
                 await saveToDB(activeDetailKey, library[activeDetailKey]);
+                renderDashboardGrid();
                 closeEditSubjectModal(); openDetailView(activeDetailKey);
             }
         }
