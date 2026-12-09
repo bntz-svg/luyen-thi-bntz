@@ -205,7 +205,7 @@
         .cloud-status.guest-mode-badge:hover { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
         
         /* HOME VIEW - LINEAR / VERCEL / NOTION MINIMALIST DASHBOARD */
-        #home-view { padding: 36px 28px; overflow-y: auto; flex: 1; display: block; background: radial-gradient(1200px 400px at 50% -100px, #f1f5f9 0%, transparent 70%), var(--bg-color); }
+        #home-view { padding: 36px 28px; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; flex: 1; display: block; background: radial-gradient(1200px 400px at 50% -100px, #f1f5f9 0%, transparent 70%), var(--bg-color); }
         .home-container { max-width: 1020px; margin: 0 auto; }
         
         .welcome-banner { background: #ffffff; color: #0f172a; padding: 32px 36px; border-radius: 14px; margin-bottom: 24px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 8px 24px -12px rgba(15, 23, 42, 0.04); position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
@@ -222,14 +222,14 @@
         .stat-subtext { font-size: 12px; color: #94a3b8; font-weight: 400; }
         
         .home-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
-        .home-act-btn { padding: 18px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1); text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border-color); background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); }
+        .home-act-btn { padding: 18px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border-color); background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); }
         .home-act-btn .act-left { display: flex; align-items: center; gap: 12px; }
-        .home-act-btn .act-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; flex-shrink: 0; transition: all 0.18s ease; }
+        .home-act-btn .act-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; flex-shrink: 0; transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease; }
         .home-act-btn .act-text { display: flex; flex-direction: column; gap: 2px; }
         .home-act-btn .act-title { font-size: 14.5px; font-weight: 600; color: inherit; letter-spacing: -0.01em; }
         .home-act-btn .act-desc { font-size: 12px; font-weight: 400; color: #64748b; }
         .home-act-btn .act-arrow { color: #94a3b8; transition: transform 0.18s ease, color 0.18s ease; }
-        .home-act-btn:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08); }
+        .home-act-btn:hover { border-color: #cbd5e1; box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08); }
         .home-act-btn:hover .act-arrow { transform: translateX(3px); color: #0f172a; }
         
         .home-act-btn.primary-dark { background: #0f172a; border-color: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14); }
@@ -261,8 +261,8 @@
 
         /* MODERN SUBJECT PORTAL GRID */
         .subject-portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-        .subject-portal-card { background: #ffffff; border-radius: 14px; border: 1px solid var(--border-color); overflow: hidden; display: flex; flex-direction: column; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 2px 6px rgba(0,0,0,0.03); position: relative; cursor: pointer; }
-        .subject-portal-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.12); }
+        .subject-portal-card { background: #ffffff; border-radius: 14px; border: 1px solid var(--border-color); overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.03); position: relative; cursor: pointer; }
+        .subject-portal-card:hover { box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.10); }
         
         .portal-banner { padding: 16px 20px; color: white; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; }
         .portal-banner h3 { font-size: 16.5px; font-weight: 700; margin: 0; color: white; display: flex; align-items: center; gap: 10px; }
@@ -331,7 +331,7 @@
         #tab-tin.active { background: #0284c7 !important; color: white !important; }
         #tab-other.active { background: #475569 !important; color: white !important; }
 
-        .dashboard-content { flex: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; }
+        .dashboard-content { flex: 1; padding: 30px; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; display: flex; flex-direction: column; }
         .dashboard-container { max-width: 1000px; margin: 0 auto; width: 100%; }
         
         .top-action-bar { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 25px; background: #fff; padding: 14px 20px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
@@ -343,7 +343,7 @@
         .search-clear-btn:hover { color: #475569; background: #e2e8f0; }
         .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
         
-        .subject-card { display: flex; flex-direction: column; padding: 20px; border-radius: 10px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 2px 5px rgba(0,0,0,0.04); position: relative; border: 1px solid; }
+        .subject-card { display: flex; flex-direction: column; padding: 20px; border-radius: 10px; cursor: pointer; transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.04); position: relative; border: 1px solid; }
         
         .card-checkbox { position: absolute; top: 18px; right: 18px; width: 20px; height: 20px; cursor: pointer; z-index: 2; display: none; accent-color: var(--tsa-blue); }
         .combine-mode .card-checkbox { display: block; }
@@ -359,7 +359,7 @@
         .sc-su { background: #fff7ed; border-color: #ffedd5; }
         .sc-tin { background: #f0f9ff; border-color: #bae6fd; }
         .sc-other { background: #ffffff; border-color: #e2e8f0; }
-        .subject-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .subject-card:hover { box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08); }
         .subject-card.exam-bold-card { border-width: 2.5px; }
         .subject-card.exam-bold-card.sc-tsa { border-color: #e11d48; box-shadow: 0 3px 10px rgba(225, 29, 72, 0.10); }
         .subject-card.exam-bold-card.sc-toan { border-color: #2563eb; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.10); }
@@ -819,13 +819,12 @@
             border-radius: 10px;
             border: 1.5px solid #e2e8f0;
             background: #ffffff;
-            transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
             position: relative;
         }
         .option-item:hover:not(.locked) {
             border-color: #94a3b8;
             background: #f8fafc;
-            transform: translateY(-1px);
         }
         .option-content-wrap {
             display: flex;
@@ -1858,7 +1857,19 @@
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
         }
 
-        /* Badge hiển thị trên thẻ đề bị khóa */
+        /* Badge hiển thị trên thẻ đề bị khóa / đang mở cho Khách */
+        .badge-guest-open-eye {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+            flex-shrink: 0;
+        }
         .badge-guest-locked {
             display: inline-flex;
             align-items: center;
@@ -3451,7 +3462,7 @@
     </div>
 
     <!-- 2. TỦ SÁCH CÁC MÔN HỌC (FLASHCARD VIEW) -->
-    <div id="portal-view" style="display: none; padding: 30px; overflow-y: auto; flex: 1;">
+    <div id="portal-view" style="display: none; padding: 30px; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; flex: 1;">
         <div class="home-container">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
                 <div>
@@ -3706,6 +3717,13 @@
                             <div class="best-score" id="detail-best-score" style="display:none;">Best: 0đ</div>
                         </div>
                         <div style="display: flex; gap: 10px; flex-direction: column; align-items: flex-end;">
+                            <div id="admin-exam-guest-toggle-wrap" class="admin-guest-toggle-wrap" style="display: none; padding: 4px 10px;">
+                                <label class="toggle-switch-container" title="Bật/Tắt quyền mở riêng đề thi này cho tài khoản Khách">
+                                    <span class="toggle-switch-label-text" style="font-size: 12px;">Mở đề cho Khách</span>
+                                    <input type="checkbox" id="admin-exam-guest-toggle-input" onchange="handleAdminExamGuestToggleChange(this.checked)">
+                                    <span class="toggle-switch-slider"></span>
+                                </label>
+                            </div>
                             <button onclick="openEditSubjectModal()" style="background:#ffffff; border:1px solid var(--border-color); padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; color:#334155; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
                                 <svg class="icon-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                 <span>Sửa Tên / Đổi Môn</span>
@@ -4332,8 +4350,56 @@
         }
         window.canWriteToCloud = canWriteToCloud;
 
+        const CORE_LOCKED_SUBJECTS = ['toan', 'ly', 'hoa', 'tsa'];
         let guestAccessMap = {};
         window.guestAccessMap = guestAccessMap;
+
+        const GUEST_EXAM_ACCESS_STORAGE_KEY = 'bntz_guest_exam_access_v1';
+        let guestExamAccessMap = {};
+        try {
+            const rawExamAccess = localStorage.getItem(GUEST_EXAM_ACCESS_STORAGE_KEY);
+            if (rawExamAccess) {
+                const parsed = JSON.parse(rawExamAccess);
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    guestExamAccessMap = parsed;
+                }
+            }
+        } catch (e) {}
+        window.guestExamAccessMap = guestExamAccessMap;
+
+        function persistLocalGuestExamAccessMap() {
+            try {
+                localStorage.setItem(GUEST_EXAM_ACCESS_STORAGE_KEY, JSON.stringify(guestExamAccessMap || {}));
+            } catch (e) {}
+        }
+
+        function applyGuestAccessSnapshot(data) {
+            const nextExamMap = {};
+            if (data && typeof data === 'object') {
+                for (const [k, val] of Object.entries(data)) {
+                    if (k === '_exams') {
+                        if (val && typeof val === 'object') {
+                            for (const [examKey, allowed] of Object.entries(val)) {
+                                if (allowed === true || allowed === 'true') nextExamMap[examKey] = true;
+                                else if (allowed === false || allowed === 'false') nextExamMap[examKey] = false;
+                            }
+                        }
+                        continue;
+                    }
+                    const normSub = normalizeSubjectCode(k);
+                    if (CORE_LOCKED_SUBJECTS.includes(normSub)) {
+                        guestAccessMap[normSub] = false;
+                        try { localStorage.setItem('bntz_guest_access_' + normSub, 'false'); } catch (e) {}
+                    } else {
+                        guestAccessMap[normSub] = (val === true || val === 'true');
+                        try { localStorage.setItem('bntz_guest_access_' + normSub, guestAccessMap[normSub] ? 'true' : 'false'); } catch (e) {}
+                    }
+                }
+            }
+            guestExamAccessMap = nextExamMap;
+            window.guestExamAccessMap = guestExamAccessMap;
+            persistLocalGuestExamAccessMap();
+        }
 
         // Chốt chặn bảo mật đa tầng: Bao bọc cloudDB.ref để khóa cứng toàn bộ lệnh ghi đối với tài khoản Khách
         if (cloudDB && typeof cloudDB.ref === 'function') {
@@ -4606,19 +4672,19 @@
 
                 // 5. Lắng nghe realtime dữ liệu Quyền mở đề cho Khách (guest_access)
                 cloudDB.ref('guest_access').on('value', (snapshot) => {
-                    const data = snapshot.val();
-                    if (data && typeof data === 'object') {
-                        let snapJson = null;
-                        try { snapJson = JSON.stringify(data); } catch (e) {}
-                        if (snapJson !== null && snapJson === lastGuestAccessSnapshotJson) return;
-                        lastGuestAccessSnapshotJson = snapJson;
-                        for (const [sub, allowed] of Object.entries(data)) {
-                            const normSub = normalizeSubjectCode(sub);
-                            guestAccessMap[normSub] = (allowed === true || allowed === 'true');
-                            localStorage.setItem('bntz_guest_access_' + normSub, guestAccessMap[normSub] ? 'true' : 'false');
+                    const data = snapshot.val() || {};
+                    let snapJson = null;
+                    try { snapJson = JSON.stringify(data); } catch (e) {}
+                    if (snapJson !== null && snapJson === lastGuestAccessSnapshotJson) return;
+                    lastGuestAccessSnapshotJson = snapJson;
+                    applyGuestAccessSnapshot(data);
+                    if (isUserAdmin()) {
+                        updateAdminGuestToggleUI(currentFilter);
+                        if (activeDetailKey && library[activeDetailKey] && document.getElementById('detail-view-panel') && document.getElementById('detail-view-panel').style.display !== 'none') {
+                            updateAdminExamGuestToggleUI(activeDetailKey);
                         }
-                        if (isUserAdmin()) {
-                            updateAdminGuestToggleUI(currentFilter);
+                        if (document.getElementById('dashboard-view') && document.getElementById('dashboard-view').style.display !== 'none') {
+                            scheduleCloudUiRefresh(false);
                         }
                     }
                 }, (error) => {
@@ -4683,10 +4749,9 @@
                 let updated = false;
                 for (const [key, exam] of Object.entries(cloudData)) {
                     if (!exam || typeof exam !== 'object') continue;
-                    const s = exam.subject ? normalizeSubjectCode(exam.subject) : '';
 
-                    // Nếu phân môn này bị khóa (OFF) đối với Khách:
-                    if (!isGuestSubjectAllowed(s)) {
+                    // Nếu đề này bị khóa đối với Khách:
+                    if (!isGuestExamAllowed(key, exam)) {
                         // Nếu đề này trước đó đã được kéo về thì xóa sạch trên máy khách (giữ lại đề tự tạo cục bộ nếu có)
                         if (library[key] && !library[key].isGuestLocalOnly) {
                             delete library[key];
@@ -4700,7 +4765,7 @@
                         continue;
                     }
 
-                    // Môn được bật (ON): Kéo về thuần túy nội dung đề thi gốc (câu hỏi, đáp án, ngữ liệu)
+                    // Đề được mở: Kéo về thuần túy nội dung đề thi gốc (câu hỏi, đáp án, ngữ liệu)
                     // TUYỆT ĐỐI KHÔNG kéo theo bài làm, lịch sử điểm số hay phân tích Cố vấn AI của Admin
                     const existingGuestHist = mergeHistoryArrays(
                         (library[key] && library[key].history) ? library[key].history : [],
@@ -4731,6 +4796,21 @@
                     updated = true;
                 }
 
+                // Dọn các đề Cloud đã bị xóa hoặc bị tắt quyền mở trên máy Khách
+                for (const key of Object.keys(library)) {
+                    const item = library[key];
+                    if (!item || item.isGuestLocalOnly) continue;
+                    if (!cloudData[key] || !isGuestExamAllowed(key, item)) {
+                        delete library[key];
+                        try {
+                            const db = await openDB();
+                            const tx = db.transaction(storeName, "readwrite");
+                            tx.objectStore(storeName).delete(key);
+                        } catch(e) {}
+                        updated = true;
+                    }
+                }
+
                 if (updated) {
                     renderHomeStats();
                     if (document.getElementById('dashboard-view') && document.getElementById('dashboard-view').style.display !== 'none') {
@@ -4750,19 +4830,13 @@
             guestSyncListenerAttached = true;
             try {
                 cloudDB.ref('guest_access').on('value', (snapshot) => {
-                    const data = snapshot.val();
-                    if (data && typeof data === 'object') {
-                        for (const [sub, allowed] of Object.entries(data)) {
-                            const normSub = normalizeSubjectCode(sub);
-                            guestAccessMap[normSub] = (allowed === true || allowed === 'true');
-                            localStorage.setItem('bntz_guest_access_' + normSub, guestAccessMap[normSub] ? 'true' : 'false');
-                        }
-                        if (window.isGuestMode) {
-                            pullCloudLibraryForGuest(currentFilter);
-                            renderHomeStats();
-                            if (document.getElementById('dashboard-view') && document.getElementById('dashboard-view').style.display !== 'none') {
-                                renderDashboardGrid();
-                            }
+                    const data = snapshot.val() || {};
+                    applyGuestAccessSnapshot(data);
+                    if (window.isGuestMode) {
+                        pullCloudLibraryForGuest(currentFilter);
+                        renderHomeStats();
+                        if (document.getElementById('dashboard-view') && document.getElementById('dashboard-view').style.display !== 'none') {
+                            renderDashboardGrid();
                         }
                     }
                 }, (err) => {
@@ -5868,6 +5942,8 @@
                 clearExamPendingCloudSync(key);
                 delete cachedLocalHistoryMap[key];
                 delete cachedDrafts[key];
+                delete guestExamAccessMap[key];
+                persistLocalGuestExamAccessMap();
             } else {
                 delete guestDrafts[key];
             }
@@ -5888,6 +5964,9 @@
                 console.warn("Lỗi xóa IndexedDB:", err);
             }
             if (canWriteToCloud()) {
+                try {
+                    await withTimeout(cloudDB.ref('guest_access/_exams/' + key).remove(), 2500, 'Timeout xóa quyền Khách trên Firebase');
+                } catch(e) {}
                 try {
                     await withTimeout(cloudDB.ref('drafts/' + key).remove(), 2500, 'Timeout xóa draft trên Firebase');
                 } catch(e) {}
@@ -6239,7 +6318,7 @@
         }
 
         function renderHomeStats() {
-            let totalSub = Object.keys(library).length;
+            let totalSub = 0;
             let totalAttempts = 0;
             let highScoresCount = 0;
             let counts = {
@@ -6248,6 +6327,8 @@
             };
 
             for (const [key, data] of Object.entries(library)) {
+                if (!isGuestExamAllowed(key, data)) continue;
+                totalSub++;
                 if (data.history) {
                     totalAttempts += data.history.length;
                     data.history.forEach(h => {
@@ -6278,7 +6359,7 @@
             for (const [subKey, countVal] of Object.entries(counts)) {
                 const el = document.getElementById(`portal-count-${subKey}`);
                 if (el) {
-                    if (!isUserAdmin() && !isGuestSubjectAllowed(subKey)) {
+                    if (!isUserAdmin() && !isGuestSubjectAllowed(subKey) && countVal === 0) {
                         el.innerHTML = `<span style="color:#94a3b8;font-size:12.5px;">Chưa mở</span>`;
                     } else {
                         el.innerText = `${countVal} đề thi`;
@@ -6744,7 +6825,7 @@
 
         function filterSubject(sub) {
             currentFilter = sub;
-            if (window.isGuestMode && isGuestSubjectAllowed(sub)) {
+            if (window.isGuestMode) {
                 pullCloudLibraryForGuest(sub);
             }
             const btns = document.querySelectorAll('.subject-tab-btn');
@@ -6802,9 +6883,9 @@
             if (isCombineMode) { container.classList.add('combine-mode'); } 
             else { container.classList.remove('combine-mode'); }
 
-            // Nếu đang ở tài khoản Khách và phân môn hiện tại đang TẮT (OFF)
-            const hasLocalGuestExamInFilter = window.isGuestMode && Object.values(library || {}).some(item => {
-                if (!item || !item.isGuestLocalOnly) return false;
+            // Nếu đang ở tài khoản Khách: kiểm tra xem phân môn hiện tại có đề nào đang được mở không
+            const hasVisibleGuestExamInFilter = window.isGuestMode && Object.entries(library || {}).some(([k, item]) => {
+                if (!item || !isGuestExamAllowed(k, item)) return false;
                 const s = item.subject ? item.subject.toLowerCase() : '';
                 if (currentFilter === 'all') return true;
                 if (currentFilter === 'tsa') return s.includes('tsa');
@@ -6815,7 +6896,7 @@
                 return s === currentFilter;
             });
 
-            if (!isUserAdmin() && currentFilter !== 'all' && !isGuestSubjectAllowed(currentFilter) && !hasLocalGuestExamInFilter) {
+            if (!isUserAdmin() && currentFilter !== 'all' && !isGuestSubjectAllowed(currentFilter) && !hasVisibleGuestExamInFilter) {
                 grid.innerHTML = `
                     <div style="grid-column: 1 / -1; background: #fff; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 48px 24px; text-align: center; color: #64748b;">
                         <div style="margin-bottom: 12px; font-size: 36px;">📚</div>
@@ -6832,8 +6913,8 @@
             for (const [key, data] of Object.entries(library)) {
                 let s = data.subject ? data.subject.toLowerCase() : '';
 
-                // Đối với Khách: ẩn các đề Cloud thuộc môn chưa được mở (vẫn cho phép xem đề tự nạp cục bộ trên máy)
-                if (!isUserAdmin() && !data.isGuestLocalOnly && !isGuestSubjectAllowed(data.subject)) {
+                // Đối với Khách: chỉ hiện đề đang được mở cho Khách hoặc đề tự nạp cục bộ
+                if (!isGuestExamAllowed(key, data)) {
                     continue;
                 }
                 
@@ -6886,6 +6967,9 @@
                 const badgeHtml = isTsaMock
                     ? `<span class="badge-tsa-mock">ĐỀ THI THỬ TSA · 3 PHẦN</span>`
                     : getSubjectBadge(data.subject);
+                const guestEyeHtml = (isUserAdmin() && isExamOpenToGuest(key, data))
+                    ? `<span class="badge-guest-open-eye" title="Đang mở cho Khách" aria-label="Đang mở cho Khách"><svg class="icon-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>`
+                    : '';
                 const metaText = isTsaMock
                     ? `${data.questions ? data.questions.length : 0} câu (3 phần · 150p) | Đã làm: ${historyCount} lần`
                     : `${data.questions ? data.questions.length : 0} câu | Đã làm: ${historyCount} lần`;
@@ -6894,7 +6978,10 @@
                     <div class="subject-card ${cardClass}" onclick="handleCardClick('${key}', event)">
                         <input type="checkbox" class="card-checkbox combine-checkbox" data-key="${key}" onclick="updateCombineCount(event)">
                         <div class="subject-card-top-row">
-                            ${badgeHtml}
+                            <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                ${badgeHtml}
+                                ${guestEyeHtml}
+                            </div>
                             ${draftBadgeHtml}
                         </div>
                         <h3 class="subject-card-title" style="color: #0f172a; margin-top: 5px; margin-bottom: 12px; font-size: 16px; line-height: 1.45; font-weight: 700;">${escapeHtml(data.title || data.name || 'Chưa đặt tên')}</h3>
@@ -6944,7 +7031,7 @@
         function handleCardClick(key, e) {
             const data = library[key];
             if (!data) return;
-            if (!isUserAdmin() && !data.isGuestLocalOnly && !isGuestSubjectAllowed(data.subject)) {
+            if (!isGuestExamAllowed(key, data)) {
                 return;
             }
             if (isCombineMode) {
@@ -7074,7 +7161,7 @@
             const data = library[key];
             const draft = getExamDraft(key);
             if (!data || !draft) return;
-            if (!isUserAdmin() && !data.isGuestLocalOnly && !isGuestSubjectAllowed(data.subject)) {
+            if (!isGuestExamAllowed(key, data)) {
                 return;
             }
 
@@ -7125,7 +7212,7 @@
         function startFreshExamDirectly(key, prevDraft) {
             const data = library[key];
             if (!data) return;
-            if (!isUserAdmin() && !data.isGuestLocalOnly && !isGuestSubjectAllowed(data.subject)) {
+            if (!isGuestExamAllowed(key, data)) {
                 return;
             }
             activeDetailKey = key;
@@ -7234,7 +7321,7 @@
                 let hasLocked = false;
                 checkboxes.forEach(cb => {
                     let k = cb.getAttribute('data-key');
-                    if (library[k] && !library[k].isGuestLocalOnly && !isGuestSubjectAllowed(library[k].subject)) hasLocked = true;
+                    if (library[k] && !isGuestExamAllowed(k, library[k])) hasLocked = true;
                 });
                 if (hasLocked) {
                     await showCustomAlert({ title: "\u0110\u1EC1 g\u1ED9p ch\u01B0a ph\u00E2n m\u00F4n ch\u01B0a m\u1EDF", message: "Trong c\u00E1c \u0111\u1EC1 b\u1EA1n ch\u1ECDn c\u00F3 m\u00F4n hi\u1EC7n ch\u01B0a m\u1EDF cho t\u00E0i kho\u1EA3n Kh\u00E1ch. Vui l\u00F2ng b\u1ECF ch\u1ECDn \u0111\u1EC3 ti\u1EBFp t\u1EE5c!", subCode: 'other' });
@@ -7334,7 +7421,7 @@
             activeDetailKey = key;
             const data = library[key];
             if (!data) return closeDetailView();
-            if (!isUserAdmin() && !data.isGuestLocalOnly && !isGuestSubjectAllowed(data.subject)) {
+            if (!isGuestExamAllowed(key, data)) {
                 return closeDetailView();
             }
             
@@ -7342,6 +7429,7 @@
             const detailPanel = document.getElementById('detail-view-panel');
             detailPanel.style.display = 'block';
             applyViewTransition(detailPanel);
+            updateAdminExamGuestToggleUI(key);
             
             document.getElementById('detail-badge').innerHTML = data.isTsaMock
                 ? `<span class="badge-tsa-mock">ĐỀ THI THỬ TSA · 3 PHẦN</span>`
@@ -7677,7 +7765,7 @@
             cfgMode = mode;
             let data = library[activeDetailKey];
             if (!data) return;
-            if (!isUserAdmin() && !data.isGuestLocalOnly && !isGuestSubjectAllowed(data.subject)) {
+            if (!isGuestExamAllowed(activeDetailKey, data)) {
                 return;
             }
             if (data.isTsaMock && mode === 'exam') {
@@ -7793,7 +7881,7 @@
             closeSessionConfig();
             if (activeDetailKey) {
                 await deleteExamDraft(activeDetailKey);
-                if (data && !isUserAdmin() && !data.isGuestLocalOnly && !isGuestSubjectAllowed(data.subject)) {
+                if (data && !isGuestExamAllowed(activeDetailKey, data)) {
                     return;
                 }
             }
@@ -8383,6 +8471,7 @@
                 library[activeDetailKey].title = newTitle; library[activeDetailKey].subject = newSubCode;
                 await saveToDB(activeDetailKey, library[activeDetailKey]);
                 renderDashboardGrid();
+                renderHomeStats();
                 closeEditSubjectModal(); openDetailView(activeDetailKey);
             }
         }
@@ -9412,10 +9501,8 @@
         }
 
                         // ======================================================================
-        // PHÂN QUYỀN TRUY CẬP THEO MÔN & CÔNG TẮC ADMIN MỞ ĐỀ CHO KHÁCH
+        // PHÂN QUYỀN TRUY CẬP THEO MÔN / TỪNG ĐỀ & CÔNG TẮC ADMIN MỞ ĐỀ CHO KHÁCH
         // ======================================================================
-
-        const CORE_LOCKED_SUBJECTS = ['toan', 'ly', 'hoa', 'tsa'];
 
         function normalizeSubjectCode(sub) {
             if (!sub) return 'other';
@@ -9440,6 +9527,11 @@
             const sCode = normalizeSubjectCode(subjectCode);
             if (sCode === 'all') return false;
 
+            // 4 phân môn trọng điểm (Toán, Lý, Hóa, TSA) KHÔNG cho mở hàng loạt cả môn (chỉ mở từng đề riêng lẻ)
+            if (CORE_LOCKED_SUBJECTS.includes(sCode)) {
+                return false;
+            }
+
             // 1. Kiểm tra cấu hình realtime từ Firebase (nếu đã tải về)
             if (guestAccessMap[sCode] !== undefined) {
                 return guestAccessMap[sCode] === true;
@@ -9451,13 +9543,21 @@
                 return savedState === 'true';
             }
 
-            // 3. Quy tắc mặc định ban đầu:
-            // 4 phân môn trọng điểm (Toán, Lý, Hóa, TSA) mặc định KHÓA (false) đối với Khách
-            if (CORE_LOCKED_SUBJECTS.includes(sCode)) {
-                return false;
-            }
             // Tất cả các phân môn còn lại mặc định MỞ (true) đối với Khách
             return true;
+        }
+
+        function isExamOpenToGuest(examKey, examData) {
+            if (examData && examData.isGuestLocalOnly) return true;
+            if (examKey && guestExamAccessMap[examKey] !== undefined) {
+                return guestExamAccessMap[examKey] === true;
+            }
+            return isGuestSubjectAllowed(examData ? examData.subject : '');
+        }
+
+        function isGuestExamAllowed(examKey, examData) {
+            if (isUserAdmin()) return true;
+            return isExamOpenToGuest(examKey, examData);
         }
 
         function isGuestSubjectLocked(subjectCode) {
@@ -9471,9 +9571,9 @@
             const sCode = normalizeSubjectCode(sub || currentFilter);
             const isAdmin = isUserAdmin();
 
-            // 1. Quản lý hiển thị nút gạt Admin (CHỈ hiển thị khi đã mở khóa PIN Admin và sCode !== 'all')
+            // 1. Nút gạt mở cả môn: chỉ hiện cho Admin ở các môn ngoài Toán/Lý/Hóa/TSA
             if (wrap) {
-                if (isAdmin && sCode !== 'all') {
+                if (isAdmin && sCode !== 'all' && !CORE_LOCKED_SUBJECTS.includes(sCode)) {
                     wrap.style.display = 'inline-flex';
                     const input = document.getElementById('admin-guest-toggle-input');
                     if (input) {
@@ -9493,22 +9593,74 @@
 
         async function handleAdminGuestToggleChange(isChecked) {
             const sCode = normalizeSubjectCode(currentFilter);
-            if (sCode === 'all') return;
+            if (sCode === 'all' || CORE_LOCKED_SUBJECTS.includes(sCode)) return;
             
             guestAccessMap[sCode] = isChecked;
             localStorage.setItem('bntz_guest_access_' + sCode, isChecked ? 'true' : 'false');
+
+            // Gỡ override lẻ của các đề thuộc môn này để đồng bộ theo trạng thái môn vừa gạt
+            const clearedExamUpdates = {};
+            Object.entries(library || {}).forEach(([k, data]) => {
+                if (data && normalizeSubjectCode(data.subject) === sCode && guestExamAccessMap[k] !== undefined) {
+                    delete guestExamAccessMap[k];
+                    clearedExamUpdates['guest_access/_exams/' + k] = null;
+                }
+            });
+            persistLocalGuestExamAccessMap();
             
             // Đồng bộ lên Firebase để máy khách nhận được ngay lập tức
             if (canWriteToCloud()) {
                 try {
-                    await cloudDB.ref('guest_access/' + sCode).set(isChecked);
+                    const updates = { ['guest_access/' + sCode]: isChecked, ...clearedExamUpdates };
+                    await cloudDB.ref().update(updates);
                 } catch (e) {
                     console.error("Lỗi cập nhật quyền Khách lên Firebase:", e);
                 }
             }
             
-            // Cập nhật lại UI thẻ đề và banner
+            // Cập nhật lại UI thẻ đề và chi tiết
             updateAdminGuestToggleUI(sCode);
+            if (activeDetailKey && library[activeDetailKey]) {
+                updateAdminExamGuestToggleUI(activeDetailKey);
+            }
+            renderDashboardGrid();
+            renderHomeStats();
+        }
+
+        function updateAdminExamGuestToggleUI(examKey) {
+            const wrap = document.getElementById('admin-exam-guest-toggle-wrap');
+            if (!wrap) return;
+            const key = examKey || activeDetailKey;
+            const data = key ? library[key] : null;
+            if (isUserAdmin() && data) {
+                wrap.style.display = 'inline-flex';
+                const input = document.getElementById('admin-exam-guest-toggle-input');
+                if (input) {
+                    input.checked = isExamOpenToGuest(key, data);
+                }
+            } else {
+                wrap.style.display = 'none';
+            }
+        }
+
+        async function handleAdminExamGuestToggleChange(isChecked) {
+            const key = activeDetailKey;
+            if (!key || !library[key] || !isUserAdmin()) return;
+
+            const allow = !!isChecked;
+            guestExamAccessMap[key] = allow;
+            window.guestExamAccessMap = guestExamAccessMap;
+            persistLocalGuestExamAccessMap();
+
+            if (canWriteToCloud()) {
+                try {
+                    await cloudDB.ref('guest_access/_exams/' + key).set(allow);
+                } catch (e) {
+                    console.error("Lỗi cập nhật quyền mở từng đề cho Khách lên Firebase:", e);
+                }
+            }
+
+            updateAdminExamGuestToggleUI(key);
             renderDashboardGrid();
             renderHomeStats();
         }
