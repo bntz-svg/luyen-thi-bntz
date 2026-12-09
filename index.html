@@ -8591,6 +8591,17 @@
             return true;
         }
 
+        function hasAnyUserAnswer(qIdx) {
+            const ans = currentSession.answers ? currentSession.answers[qIdx] : undefined;
+            if (ans === undefined || ans === null) return false;
+            const q = (currentSession.questions && currentSession.questions[qIdx]) || {};
+            if (q.type === 'true_false') return typeof ans === 'object' && Object.values(ans).some(v => v !== undefined && v !== null && String(v).trim() !== '');
+            if (q.type === 'short_answer') return ans.toString().trim() !== '';
+            if (q.type === 'multiple_response') return typeof ans === 'object' && Object.values(ans).some(v => v === true);
+            if (q.type === 'fill_in_the_blanks') return typeof ans === 'object' && Object.values(ans).some(v => v !== undefined && v !== null && v.toString().trim() !== '');
+            return ans !== '';
+        }
+
         function renderNavGrid() {
             const grid = document.getElementById('nav-grid');
             grid.innerHTML = '';
@@ -8606,7 +8617,7 @@
                     if (checkAnswered(idx)) box.classList.add('answered');
                 } else {
                     if (currentSession.scoreCard[idx]) box.classList.add('sc-correct');
-                    else box.classList.add('sc-wrong');
+                    else if (hasAnyUserAnswer(idx)) box.classList.add('sc-wrong');
                 }
 
                 if (idx === currentSession.currentIndex) box.classList.add('active');
@@ -8780,10 +8791,12 @@
             let scoreInfoHtml = "";
             if (currentSession.isSubmitted) {
                 let isRight = currentSession.scoreCard[idx];
+                const isUnanswered = !isRight && !hasAnyUserAnswer(idx);
+                const statusLabel = isRight ? '✓ ĐÁP ÁN CHÍNH XÁC' : (isUnanswered ? 'CHƯA LÀM' : '✕ CHƯA CHÍNH XÁC');
                 const displayRightAns = formatCorrectAnswerDisplay(q);
 
                 scoreInfoHtml = `<div style="padding: 10px 14px; margin-bottom: 15px; border-radius: 8px; font-weight: 700; background: ${isRight ? '#ecfdf5; color: #065f46; border:1px solid #a7f3d0;' : '#fef2f2; color: #991b1b; border:1px solid #fecaca;'}">
-                    ${isRight ? '✓ ĐÁP ÁN CHÍNH XÁC' : '✕ CHƯA CHÍNH XÁC'} — Đáp án đúng: <span style="font-size: 15px; font-weight: 800;">${displayRightAns}</span>
+                    ${statusLabel} — Đáp án đúng: <span style="font-size: 15px; font-weight: 800;">${displayRightAns}</span>
                 </div>`;
             }
 
@@ -9355,7 +9368,8 @@
             }
 
             const timeSpentMap = { ...(currentSession.questionTimeSpent || {}) };
-            const carelessCount = wrongQs.filter(q => (timeSpentMap[q] || 0) > 0 && (timeSpentMap[q] || 0) < 20).length;
+            const unansweredCount = wrongQs.filter(q => !hasAnyUserAnswer(q)).length;
+            const carelessCount = wrongQs.filter(q => hasAnyUserAnswer(q) && (timeSpentMap[q] || 0) > 0 && (timeSpentMap[q] || 0) < 20).length;
             const trapCount = wrongQs.filter(q => (timeSpentMap[q] || 0) >= 180).length;
 
             let fullScoreHtml = scoreCardHtml + `<div class="wrong-list-container" id="wrong-list-box">
@@ -9365,16 +9379,18 @@
                     ${wrongQs.length > 0 ? `
                     <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
                         <button type="button" class="score-filter-pill active" id="wf-pill-all" onclick="filterWrongQuestionsList('all')">Tất cả (${wrongQs.length})</button>
+                        <button type="button" class="score-filter-pill" id="wf-pill-unanswered" onclick="filterWrongQuestionsList('unanswered')">Chưa làm (${unansweredCount})</button>
                         <button type="button" class="score-filter-pill" id="wf-pill-fast" onclick="filterWrongQuestionsList('fast')">Làm vội &lt;20s (${carelessCount})</button>
                         <button type="button" class="score-filter-pill" id="wf-pill-slow" onclick="filterWrongQuestionsList('slow')">Sa lầy &gt;3p (${trapCount})</button>
                     </div>` : ''}
                     <div id="wrong-tags-render-zone">${wrongQs.length === 0 ? '<span style="color:#10b981; font-size: 13px; font-weight:600;">Xuất sắc! Không có câu trả lời sai nào.</span>' : wrongQs.map(q => {
                         const sec = timeSpentMap[q] || 0;
+                        const isUnanswered = !hasAnyUserAnswer(q);
                         let badge = '';
                         let tagType = 'normal';
-                        if (sec > 0 && sec < 20) { badge = ' · Vội'; tagType = 'fast'; }
+                        if (!isUnanswered && sec > 0 && sec < 20) { badge = ' · Vội'; tagType = 'fast'; }
                         else if (sec >= 180) { badge = ' · Lâu'; tagType = 'slow'; }
-                        return `<div class="w-tag" data-wtype="${tagType}" onclick="jumpToQuestion(${q})" title="Thời gian dừng: ${formatSeconds(sec)}">Câu ${q+1}${badge}</div>`;
+                        return `<div class="w-tag" data-wtype="${tagType}" data-unanswered="${isUnanswered ? '1' : '0'}" onclick="jumpToQuestion(${q})" title="Thời gian dừng: ${formatSeconds(sec)}">Câu ${q+1}${badge}</div>`;
                     }).join('')}</div>
                 </div>`;
 
@@ -9878,7 +9894,7 @@
         }
 
         function filterWrongQuestionsList(filterType) {
-            ['all', 'fast', 'slow'].forEach(t => {
+            ['all', 'unanswered', 'fast', 'slow'].forEach(t => {
                 const btn = document.getElementById(`wf-pill-${t}`);
                 if (btn) btn.classList.toggle('active', t === filterType);
             });
@@ -9886,7 +9902,9 @@
             if (!zone) return;
             zone.querySelectorAll('.w-tag').forEach(tag => {
                 const wtype = tag.getAttribute('data-wtype');
+                const isUnanswered = tag.getAttribute('data-unanswered') === '1';
                 if (filterType === 'all') tag.style.display = 'inline-block';
+                else if (filterType === 'unanswered') tag.style.display = isUnanswered ? 'inline-block' : 'none';
                 else tag.style.display = (wtype === filterType) ? 'inline-block' : 'none';
             });
         }
